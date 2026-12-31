@@ -1,0 +1,1855 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sunny Fit Desk — Run Your Gym on Autopilot</title>
+  <meta name="description" content="Complete multi-gym SaaS web app for Indian gym owners." />
+  <meta name="theme-color" content="#0A0A0A" />
+  <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0A0A',
+            limeaccent: '#FF6B00',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            lime: '0 0 28px rgba(255,107,0,0.24)',
+            'lime-sm': '0 0 14px rgba(255,107,0,0.18)',
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { background: #0A0A0A; color: #FFFFFF; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; margin: 0; padding: 0; overflow-x: hidden; scroll-behavior: smooth; }
+    h1, h2, h3, .font-display { font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0A0A0A; }
+    ::-webkit-scrollbar-thumb { background: #2A2A2A; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #FF6B00; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.7; cursor: pointer; }
+    .lime-grid {
+      background-image:
+        linear-gradient(to right, rgba(255,107,0,0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,107,0,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .radial-glow { background: radial-gradient(ellipse 65% 50% at 50% 0%, rgba(255,107,0,0.14), transparent 70%); }
+    .glass-card { background: rgba(20,20,20,0.85); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,0.09); border-radius: 1rem; box-shadow: 0 8px 32px rgba(0,0,0,0.45); }
+    .glass-card-hover { transition: all 0.25s ease; }
+    .glass-card-hover:hover { border-color: rgba(255,107,0,0.38); box-shadow: 0 0 18px rgba(255,107,0,0.15); transform: translateY(-1px); }
+    .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; background: #FF6B00; color: #0A0A0A; font-weight: 800; padding: 0.65rem 1.25rem; border-radius: 0.75rem; border: none; cursor: pointer; transition: all 0.2s ease; }
+    .btn-primary:hover { background: #FF8524; box-shadow: 0 0 24px rgba(255,107,0,0.28); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; background: rgba(255,255,255,0.06); color: #FFFFFF; font-weight: 600; border: 1px solid rgba(255,255,255,0.14); padding: 0.65rem 1.25rem; border-radius: 0.75rem; cursor: pointer; transition: all 0.2s ease; }
+    .btn-secondary:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); }
+    .btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; background: rgba(239,68,68,0.14); color: #FCA5A5; font-weight: 700; border: 1px solid rgba(239,68,68,0.32); padding: 0.55rem 1rem; border-radius: 0.75rem; cursor: pointer; transition: all 0.2s ease; }
+    .btn-danger:hover { background: rgba(239,68,68,0.25); }
+    .input-dark { width: 100%; background: #0E0E0E; border: 1px solid rgba(255,255,255,0.13); border-radius: 0.75rem; padding: 0.65rem 0.9rem; color: #FFFFFF; outline: none; transition: all 0.2s; font-size: 0.92rem; }
+    .input-dark:focus { border-color: rgba(255,107,0,0.75); box-shadow: 0 0 0 3px rgba(255,107,0,0.14); }
+    .input-dark::placeholder { color: rgba(255,255,255,0.35); }
+    .label-dark { display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.55); margin-bottom: 0.35rem; }
+    .badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.65rem; border-radius: 9999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    .anim-fade { animation: fadeIn 0.28s ease-out forwards; }
+    .anim-up { animation: slideUp 0.35s cubic-bezier(0.16,1,0.3,1) forwards; }
+    .anim-float { animation: floatY 5.5s ease-in-out infinite; }
+    @media print {
+      body { background: #FFF !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      .print-receipt { position: fixed !important; inset: 0 !important; z-index: 99999 !important; background: #FFF !important; padding: 20px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast-root" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print"></div>
+  <div id="modal-root"></div>
+
+  <script>
+    // =========================================================================
+    // Sunny Fit Desk — SUPABASE CONFIGURATION (EDIT ONLY THESE TWO LINES)
+    // =========================================================================
+    const SUPABASE_URL = "https://bykdhvzgytofccylxbuv.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_W-62LrVtF-bBXEZ8nhzP5g_of68l1Ty";
+    const SUPER_ADMIN_EMAIL = "sunnykumarspns@gmail.com";
+
+    const SETUP_SQL = "-- ============================================================================\n-- Sunny Fit Desk Multi-Gym SaaS — Complete Supabase Setup Script\n-- Safe to run multiple times (idempotent: IF NOT EXISTS / DROP POLICY IF EXISTS)\n-- Instructions: Open Supabase Dashboard -\u003e SQL Editor -\u003e Paste -\u003e Click Run\n-- ============================================================================\n\n-- Ensure pgcrypto is available for gen_random_uuid()\nCREATE EXTENSION IF NOT EXISTS pgcrypto;\n\n-- ----------------------------------------------------------------------------\n-- 1. TABLES\n-- ----------------------------------------------------------------------------\n\nCREATE TABLE IF NOT EXISTS public.gyms (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  owner_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,\n  owner_name text NOT NULL,\n  gym_name text NOT NULL,\n  city text NOT NULL DEFAULT \u0027\u0027,\n  phone text NOT NULL DEFAULT \u0027\u0027,\n  email text NOT NULL DEFAULT \u0027\u0027,\n  plan text NOT NULL DEFAULT \u0027basic\u0027 CHECK (plan IN (\u0027basic\u0027, \u0027pro\u0027)),\n  status text NOT NULL DEFAULT \u0027trial\u0027 CHECK (status IN (\u0027trial\u0027, \u0027active\u0027, \u0027expired\u0027, \u0027suspended\u0027)),\n  trial_ends_at timestamptz NOT NULL DEFAULT (now() + interval \u002714 days\u0027),\n  plan_ends_at timestamptz,\n  gym_code text NOT NULL UNIQUE,\n  logo_url text,\n  plan_prices jsonb NOT NULL DEFAULT \u0027{\"1 Month\": 1000, \"3 Months\": 2700, \"6 Months\": 5000, \"12 Months\": 9000}\u0027::jsonb,\n  created_at timestamptz NOT NULL DEFAULT now(),\n  CONSTRAINT gyms_owner_id_unique UNIQUE (owner_id)\n);\n\nCREATE TABLE IF NOT EXISTS public.trainers (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  gym_id uuid NOT NULL REFERENCES public.gyms(id) ON DELETE CASCADE,\n  name text NOT NULL,\n  phone text NOT NULL DEFAULT \u0027\u0027,\n  speciality text NOT NULL DEFAULT \u0027General Fitness\u0027,\n  is_demo boolean NOT NULL DEFAULT false,\n  created_at timestamptz NOT NULL DEFAULT now()\n);\n\nCREATE TABLE IF NOT EXISTS public.workout_plans (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  gym_id uuid NOT NULL REFERENCES public.gyms(id) ON DELETE CASCADE,\n  name text NOT NULL,\n  goal text NOT NULL DEFAULT \u0027\u0027,\n  description text NOT NULL DEFAULT \u0027\u0027,\n  days jsonb NOT NULL DEFAULT \u0027[]\u0027::jsonb,\n  is_demo boolean NOT NULL DEFAULT false,\n  created_at timestamptz NOT NULL DEFAULT now()\n);\n\nCREATE TABLE IF NOT EXISTS public.members (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  gym_id uuid NOT NULL REFERENCES public.gyms(id) ON DELETE CASCADE,\n  name text NOT NULL,\n  phone text NOT NULL,\n  gender text NOT NULL DEFAULT \u0027Male\u0027 CHECK (gender IN (\u0027Male\u0027, \u0027Female\u0027, \u0027Other\u0027)),\n  age integer NOT NULL DEFAULT 25 CHECK (age \u003e= 10 AND age \u003c= 100),\n  plan text NOT NULL DEFAULT \u00271 Month\u0027,\n  fee integer NOT NULL DEFAULT 1000 CHECK (fee \u003e= 0),\n  start_date date NOT NULL DEFAULT CURRENT_DATE,\n  expiry_date date NOT NULL DEFAULT (CURRENT_DATE + 30),\n  trainer_id uuid REFERENCES public.trainers(id) ON DELETE SET NULL,\n  workout_plan_id uuid REFERENCES public.workout_plans(id) ON DELETE SET NULL,\n  photo_url text,\n  is_demo boolean NOT NULL DEFAULT false,\n  created_at timestamptz NOT NULL DEFAULT now()\n);\n\nCREATE TABLE IF NOT EXISTS public.payments (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  gym_id uuid NOT NULL REFERENCES public.gyms(id) ON DELETE CASCADE,\n  member_id uuid NOT NULL REFERENCES public.members(id) ON DELETE CASCADE,\n  receipt_no text NOT NULL,\n  plan text NOT NULL,\n  amount integer NOT NULL DEFAULT 0 CHECK (amount \u003e= 0),\n  mode text NOT NULL DEFAULT \u0027Cash\u0027 CHECK (mode IN (\u0027Cash\u0027, \u0027UPI\u0027, \u0027Card\u0027)),\n  paid_at timestamptz NOT NULL DEFAULT now(),\n  valid_till date NOT NULL,\n  is_demo boolean NOT NULL DEFAULT false\n);\n\nCREATE TABLE IF NOT EXISTS public.attendance (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  gym_id uuid NOT NULL REFERENCES public.gyms(id) ON DELETE CASCADE,\n  member_id uuid NOT NULL REFERENCES public.members(id) ON DELETE CASCADE,\n  checked_in_at timestamptz NOT NULL DEFAULT now(),\n  is_demo boolean NOT NULL DEFAULT false\n);\n\nCREATE TABLE IF NOT EXISTS public.payment_requests (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  gym_id uuid NOT NULL REFERENCES public.gyms(id) ON DELETE CASCADE,\n  plan text NOT NULL CHECK (plan IN (\u0027basic\u0027, \u0027pro\u0027)),\n  amount integer NOT NULL CHECK (amount \u003e= 0),\n  status text NOT NULL DEFAULT \u0027pending\u0027 CHECK (status IN (\u0027pending\u0027, \u0027approved\u0027, \u0027rejected\u0027)),\n  created_at timestamptz NOT NULL DEFAULT now(),\n  resolved_at timestamptz\n);\n\nCREATE TABLE IF NOT EXISTS public.platform_settings (\n  id integer PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n  razorpay_link_499 text NOT NULL DEFAULT \u0027\u0027,\n  razorpay_link_999 text NOT NULL DEFAULT \u0027\u0027,\n  updated_at timestamptz NOT NULL DEFAULT now()\n);\n\n-- Seed the single platform_settings row\nINSERT INTO public.platform_settings (id, razorpay_link_499, razorpay_link_999)\nVALUES (1, \u0027\u0027, \u0027\u0027)\nON CONFLICT (id) DO NOTHING;\n\n-- ----------------------------------------------------------------------------\n-- 2. INDEXES (performance for RLS, joins, and dashboards)\n-- ----------------------------------------------------------------------------\n\nCREATE INDEX IF NOT EXISTS idx_gyms_owner_id ON public.gyms(owner_id);\nCREATE INDEX IF NOT EXISTS idx_gyms_code ON public.gyms(gym_code);\nCREATE INDEX IF NOT EXISTS idx_gyms_status ON public.gyms(status);\nCREATE INDEX IF NOT EXISTS idx_trainers_gym_id ON public.trainers(gym_id);\nCREATE INDEX IF NOT EXISTS idx_workout_plans_gym_id ON public.workout_plans(gym_id);\nCREATE INDEX IF NOT EXISTS idx_members_gym_id ON public.members(gym_id);\nCREATE INDEX IF NOT EXISTS idx_members_gym_phone ON public.members(gym_id, phone);\nCREATE INDEX IF NOT EXISTS idx_members_gym_expiry ON public.members(gym_id, expiry_date);\nCREATE INDEX IF NOT EXISTS idx_members_trainer_id ON public.members(trainer_id);\nCREATE INDEX IF NOT EXISTS idx_members_workout_plan_id ON public.members(workout_plan_id);\nCREATE INDEX IF NOT EXISTS idx_payments_gym_id ON public.payments(gym_id);\nCREATE INDEX IF NOT EXISTS idx_payments_member_id ON public.payments(member_id);\nCREATE INDEX IF NOT EXISTS idx_payments_gym_paid_at ON public.payments(gym_id, paid_at DESC);\nCREATE INDEX IF NOT EXISTS idx_attendance_gym_id ON public.attendance(gym_id);\nCREATE INDEX IF NOT EXISTS idx_attendance_member_id ON public.attendance(member_id);\nCREATE INDEX IF NOT EXISTS idx_attendance_gym_checked_in ON public.attendance(gym_id, checked_in_at DESC);\nCREATE INDEX IF NOT EXISTS idx_payment_requests_gym_id ON public.payment_requests(gym_id);\nCREATE INDEX IF NOT EXISTS idx_payment_requests_status ON public.payment_requests(status);\n\n-- ----------------------------------------------------------------------------\n-- 3. DATA API GRANTS\n-- ----------------------------------------------------------------------------\n\nGRANT USAGE ON SCHEMA public TO anon, authenticated;\nGRANT SELECT, INSERT, UPDATE, DELETE ON public.gyms TO authenticated;\nGRANT SELECT, INSERT, UPDATE, DELETE ON public.trainers TO authenticated;\nGRANT SELECT, INSERT, UPDATE, DELETE ON public.workout_plans TO authenticated;\nGRANT SELECT, INSERT, UPDATE, DELETE ON public.members TO authenticated;\nGRANT SELECT, INSERT, UPDATE, DELETE ON public.payments TO authenticated;\nGRANT SELECT, INSERT, UPDATE, DELETE ON public.attendance TO authenticated;\nGRANT SELECT, INSERT, UPDATE, DELETE ON public.payment_requests TO authenticated;\nGRANT SELECT, INSERT, UPDATE ON public.platform_settings TO authenticated;\n\n-- ----------------------------------------------------------------------------\n-- 4. SECURITY DEFINER FUNCTIONS\n-- ----------------------------------------------------------------------------\n\n-- Returns true when the currently authenticated user\u0027s email is sunnykumarspns@gmail.com\nCREATE OR REPLACE FUNCTION public.is_super_admin()\nRETURNS boolean\nLANGUAGE sql\nSTABLE\nSECURITY DEFINER\nSET search_path = \u0027\u0027\nAS $$\n  SELECT CASE\n    WHEN (SELECT auth.uid()) IS NULL THEN false\n    ELSE EXISTS (\n      SELECT 1\n      FROM auth.users u\n      WHERE u.id = (SELECT auth.uid())\n        AND lower(u.email) = \u0027sunnykumarspns@gmail.com\u0027\n    )\n  END;\n$$;\n\nREVOKE ALL ON FUNCTION public.is_super_admin() FROM PUBLIC;\nGRANT EXECUTE ON FUNCTION public.is_super_admin() TO authenticated;\n\n-- Helper: returns member portal JSON payload without requiring a member auth account\nCREATE OR REPLACE FUNCTION public.member_portal(p_gym_code text, p_phone text)\nRETURNS jsonb\nLANGUAGE plpgsql\nSTABLE\nSECURITY DEFINER\nSET search_path = \u0027\u0027\nAS $$\nDECLARE\n  v_code text;\n  v_phone text;\n  v_gym public.gyms%ROWTYPE;\n  v_member public.members%ROWTYPE;\n  v_trainer jsonb;\n  v_workout jsonb;\n  v_payments jsonb;\n  v_attendance jsonb;\n  v_month_start timestamptz;\nBEGIN\n  v_code := upper(trim(coalesce(p_gym_code, \u0027\u0027)));\n  v_phone := regexp_replace(coalesce(p_phone, \u0027\u0027), \u0027[^0-9]\u0027, \u0027\u0027, \u0027g\u0027);\n\n  IF length(v_phone) \u003e 10 THEN\n    v_phone := right(v_phone, 10);\n  END IF;\n\n  IF v_code = \u0027\u0027 OR length(v_phone) \u003c 10 THEN\n    RETURN NULL;\n  END IF;\n\n  SELECT *\n  INTO v_gym\n  FROM public.gyms g\n  WHERE upper(g.gym_code) = v_code\n  LIMIT 1;\n\n  IF NOT FOUND THEN\n    RETURN NULL;\n  END IF;\n\n  SELECT *\n  INTO v_member\n  FROM public.members m\n  WHERE m.gym_id = v_gym.id\n    AND right(regexp_replace(coalesce(m.phone, \u0027\u0027), \u0027[^0-9]\u0027, \u0027\u0027, \u0027g\u0027), 10) = v_phone\n  ORDER BY m.expiry_date DESC, m.created_at DESC\n  LIMIT 1;\n\n  IF NOT FOUND THEN\n    RETURN NULL;\n  END IF;\n\n  -- Trainer info (if assigned)\n  IF v_member.trainer_id IS NOT NULL THEN\n    SELECT jsonb_build_object(\n      \u0027id\u0027, t.id,\n      \u0027name\u0027, t.name,\n      \u0027phone\u0027, t.phone,\n      \u0027speciality\u0027, t.speciality\n    )\n    INTO v_trainer\n    FROM public.trainers t\n    WHERE t.id = v_member.trainer_id AND t.gym_id = v_gym.id;\n  END IF;\n\n  -- Workout plan info (if assigned)\n  IF v_member.workout_plan_id IS NOT NULL THEN\n    SELECT jsonb_build_object(\n      \u0027id\u0027, wp.id,\n      \u0027name\u0027, wp.name,\n      \u0027goal\u0027, wp.goal,\n      \u0027description\u0027, wp.description,\n      \u0027days\u0027, wp.days\n    )\n    INTO v_workout\n    FROM public.workout_plans wp\n    WHERE wp.id = v_member.workout_plan_id AND wp.gym_id = v_gym.id;\n  END IF;\n\n  -- Payment history\n  SELECT coalesce(\n    jsonb_agg(\n      jsonb_build_object(\n        \u0027id\u0027, p.id,\n        \u0027receipt_no\u0027, p.receipt_no,\n        \u0027plan\u0027, p.plan,\n        \u0027amount\u0027, p.amount,\n        \u0027mode\u0027, p.mode,\n        \u0027paid_at\u0027, p.paid_at,\n        \u0027valid_till\u0027, p.valid_till\n      ) ORDER BY p.paid_at DESC\n    ),\n    \u0027[]\u0027::jsonb\n  )\n  INTO v_payments\n  FROM public.payments p\n  WHERE p.member_id = v_member.id AND p.gym_id = v_gym.id;\n\n  -- This month\u0027s attendance\n  v_month_start := date_trunc(\u0027month\u0027, now());\n  SELECT coalesce(\n    jsonb_agg(\n      jsonb_build_object(\n        \u0027id\u0027, a.id,\n        \u0027checked_in_at\u0027, a.checked_in_at\n      ) ORDER BY a.checked_in_at DESC\n    ),\n    \u0027[]\u0027::jsonb\n  )\n  INTO v_attendance\n  FROM public.attendance a\n  WHERE a.member_id = v_member.id\n    AND a.gym_id = v_gym.id\n    AND a.checked_in_at \u003e= v_month_start;\n\n  RETURN jsonb_build_object(\n    \u0027member\u0027, jsonb_build_object(\n      \u0027id\u0027, v_member.id,\n      \u0027name\u0027, v_member.name,\n      \u0027phone\u0027, v_member.phone,\n      \u0027gender\u0027, v_member.gender,\n      \u0027age\u0027, v_member.age,\n      \u0027plan\u0027, v_member.plan,\n      \u0027fee\u0027, v_member.fee,\n      \u0027start_date\u0027, v_member.start_date,\n      \u0027expiry_date\u0027, v_member.expiry_date,\n      \u0027photo_url\u0027, v_member.photo_url\n    ),\n    \u0027gym\u0027, jsonb_build_object(\n      \u0027id\u0027, v_gym.id,\n      \u0027gym_name\u0027, v_gym.gym_name,\n      \u0027city\u0027, v_gym.city,\n      \u0027phone\u0027, v_gym.phone,\n      \u0027gym_code\u0027, v_gym.gym_code,\n      \u0027logo_url\u0027, v_gym.logo_url,\n      \u0027plan_prices\u0027, v_gym.plan_prices\n    ),\n    \u0027trainer\u0027, v_trainer,\n    \u0027workout_plan\u0027, v_workout,\n    \u0027payments\u0027, v_payments,\n    \u0027attendance\u0027, v_attendance\n  );\nEND;\n$$;\n\nREVOKE ALL ON FUNCTION public.member_portal(text, text) FROM PUBLIC;\nGRANT EXECUTE ON FUNCTION public.member_portal(text, text) TO anon, authenticated;\n\n-- ----------------------------------------------------------------------------\n-- 5. ROW LEVEL SECURITY (RLS)\n-- ----------------------------------------------------------------------------\n\nALTER TABLE public.gyms ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.trainers ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.workout_plans ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.members ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.payments ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.attendance ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.payment_requests ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.platform_settings ENABLE ROW LEVEL SECURITY;\n\n-- gyms policies\nDROP POLICY IF EXISTS \"gyms_select\" ON public.gyms;\nDROP POLICY IF EXISTS \"gyms_insert\" ON public.gyms;\nDROP POLICY IF EXISTS \"gyms_update\" ON public.gyms;\nDROP POLICY IF EXISTS \"gyms_delete\" ON public.gyms;\n\nCREATE POLICY \"gyms_select\" ON public.gyms\n  FOR SELECT TO authenticated\n  USING (owner_id = (SELECT auth.uid()) OR public.is_super_admin());\n\nCREATE POLICY \"gyms_insert\" ON public.gyms\n  FOR INSERT TO authenticated\n  WITH CHECK (owner_id = (SELECT auth.uid()) OR public.is_super_admin());\n\nCREATE POLICY \"gyms_update\" ON public.gyms\n  FOR UPDATE TO authenticated\n  USING (owner_id = (SELECT auth.uid()) OR public.is_super_admin())\n  WITH CHECK (owner_id = (SELECT auth.uid()) OR public.is_super_admin());\n\nCREATE POLICY \"gyms_delete\" ON public.gyms\n  FOR DELETE TO authenticated\n  USING (public.is_super_admin());\n\n-- trainers policies\nDROP POLICY IF EXISTS \"trainers_select\" ON public.trainers;\nDROP POLICY IF EXISTS \"trainers_insert\" ON public.trainers;\nDROP POLICY IF EXISTS \"trainers_update\" ON public.trainers;\nDROP POLICY IF EXISTS \"trainers_delete\" ON public.trainers;\n\nCREATE POLICY \"trainers_select\" ON public.trainers\n  FOR SELECT TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"trainers_insert\" ON public.trainers\n  FOR INSERT TO authenticated\n  WITH CHECK (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"trainers_update\" ON public.trainers\n  FOR UPDATE TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  )\n  WITH CHECK (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"trainers_delete\" ON public.trainers\n  FOR DELETE TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\n-- workout_plans policies\nDROP POLICY IF EXISTS \"workout_plans_select\" ON public.workout_plans;\nDROP POLICY IF EXISTS \"workout_plans_insert\" ON public.workout_plans;\nDROP POLICY IF EXISTS \"workout_plans_update\" ON public.workout_plans;\nDROP POLICY IF EXISTS \"workout_plans_delete\" ON public.workout_plans;\n\nCREATE POLICY \"workout_plans_select\" ON public.workout_plans\n  FOR SELECT TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"workout_plans_insert\" ON public.workout_plans\n  FOR INSERT TO authenticated\n  WITH CHECK (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"workout_plans_update\" ON public.workout_plans\n  FOR UPDATE TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  )\n  WITH CHECK (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"workout_plans_delete\" ON public.workout_plans\n  FOR DELETE TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\n-- members policies\nDROP POLICY IF EXISTS \"members_select\" ON public.members;\nDROP POLICY IF EXISTS \"members_insert\" ON public.members;\nDROP POLICY IF EXISTS \"members_update\" ON public.members;\nDROP POLICY IF EXISTS \"members_delete\" ON public.members;\n\nCREATE POLICY \"members_select\" ON public.members\n  FOR SELECT TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"members_insert\" ON public.members\n  FOR INSERT TO authenticated\n  WITH CHECK (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"members_update\" ON public.members\n  FOR UPDATE TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  )\n  WITH CHECK (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"members_delete\" ON public.members\n  FOR DELETE TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\n-- payments policies\nDROP POLICY IF EXISTS \"payments_select\" ON public.payments;\nDROP POLICY IF EXISTS \"payments_insert\" ON public.payments;\nDROP POLICY IF EXISTS \"payments_update\" ON public.payments;\nDROP POLICY IF EXISTS \"payments_delete\" ON public.payments;\n\nCREATE POLICY \"payments_select\" ON public.payments\n  FOR SELECT TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"payments_insert\" ON public.payments\n  FOR INSERT TO authenticated\n  WITH CHECK (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"payments_update\" ON public.payments\n  FOR UPDATE TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  )\n  WITH CHECK (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"payments_delete\" ON public.payments\n  FOR DELETE TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\n-- attendance policies\nDROP POLICY IF EXISTS \"attendance_select\" ON public.attendance;\nDROP POLICY IF EXISTS \"attendance_insert\" ON public.attendance;\nDROP POLICY IF EXISTS \"attendance_update\" ON public.attendance;\nDROP POLICY IF EXISTS \"attendance_delete\" ON public.attendance;\n\nCREATE POLICY \"attendance_select\" ON public.attendance\n  FOR SELECT TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"attendance_insert\" ON public.attendance\n  FOR INSERT TO authenticated\n  WITH CHECK (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"attendance_update\" ON public.attendance\n  FOR UPDATE TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  )\n  WITH CHECK (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"attendance_delete\" ON public.attendance\n  FOR DELETE TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\n-- payment_requests policies\nDROP POLICY IF EXISTS \"payment_requests_select\" ON public.payment_requests;\nDROP POLICY IF EXISTS \"payment_requests_insert\" ON public.payment_requests;\nDROP POLICY IF EXISTS \"payment_requests_update\" ON public.payment_requests;\nDROP POLICY IF EXISTS \"payment_requests_delete\" ON public.payment_requests;\n\nCREATE POLICY \"payment_requests_select\" ON public.payment_requests\n  FOR SELECT TO authenticated\n  USING (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"payment_requests_insert\" ON public.payment_requests\n  FOR INSERT TO authenticated\n  WITH CHECK (\n    gym_id IN (SELECT g.id FROM public.gyms g WHERE g.owner_id = (SELECT auth.uid()))\n    OR public.is_super_admin()\n  );\n\nCREATE POLICY \"payment_requests_update\" ON public.payment_requests\n  FOR UPDATE TO authenticated\n  USING (public.is_super_admin())\n  WITH CHECK (public.is_super_admin());\n\nCREATE POLICY \"payment_requests_delete\" ON public.payment_requests\n  FOR DELETE TO authenticated\n  USING (public.is_super_admin());\n\n-- platform_settings policies\nDROP POLICY IF EXISTS \"platform_settings_select\" ON public.platform_settings;\nDROP POLICY IF EXISTS \"platform_settings_insert\" ON public.platform_settings;\nDROP POLICY IF EXISTS \"platform_settings_update\" ON public.platform_settings;\n\nCREATE POLICY \"platform_settings_select\" ON public.platform_settings\n  FOR SELECT TO authenticated\n  USING (true);\n\nCREATE POLICY \"platform_settings_insert\" ON public.platform_settings\n  FOR INSERT TO authenticated\n  WITH CHECK (public.is_super_admin());\n\nCREATE POLICY \"platform_settings_update\" ON public.platform_settings\n  FOR UPDATE TO authenticated\n  USING (public.is_super_admin())\n  WITH CHECK (public.is_super_admin());\n\n-- ----------------------------------------------------------------------------\n-- 6. STORAGE BUCKET (\"gym-media\") \u0026 POLICIES\n-- ----------------------------------------------------------------------------\n\nINSERT INTO storage.buckets (id, name, public)\nVALUES (\u0027gym-media\u0027, \u0027gym-media\u0027, true)\nON CONFLICT (id) DO UPDATE SET public = true;\n\nDROP POLICY IF EXISTS \"gym_media_public_read\" ON storage.objects;\nDROP POLICY IF EXISTS \"gym_media_auth_insert\" ON storage.objects;\nDROP POLICY IF EXISTS \"gym_media_auth_update\" ON storage.objects;\nDROP POLICY IF EXISTS \"gym_media_auth_delete\" ON storage.objects;\n\n-- Anyone can view images in gym-media\nCREATE POLICY \"gym_media_public_read\" ON storage.objects\n  FOR SELECT TO public\n  USING (bucket_id = \u0027gym-media\u0027);\n\n-- Logged-in users can upload images to gym-media\nCREATE POLICY \"gym_media_auth_insert\" ON storage.objects\n  FOR INSERT TO authenticated\n  WITH CHECK (bucket_id = \u0027gym-media\u0027);\n\n-- Logged-in users can update/upsert their uploaded files (super admin can update any)\nCREATE POLICY \"gym_media_auth_update\" ON storage.objects\n  FOR UPDATE TO authenticated\n  USING (bucket_id = \u0027gym-media\u0027 AND (owner = (SELECT auth.uid()) OR public.is_super_admin()))\n  WITH CHECK (bucket_id = \u0027gym-media\u0027);\n\n-- Logged-in users can delete their uploaded files (super admin can delete any)\nCREATE POLICY \"gym_media_auth_delete\" ON storage.objects\n  FOR DELETE TO authenticated\n  USING (bucket_id = \u0027gym-media\u0027 AND (owner = (SELECT auth.uid()) OR public.is_super_admin()));\n\n-- ============================================================================\n-- DONE! Sunny Fit Desk database schema, RLS, RPC, and storage bucket are ready.\n-- ============================================================================\n";
+
+    // Check config
+    function isConfigured() {
+      return (
+        SUPABASE_URL &&
+        SUPABASE_ANON_KEY &&
+        !SUPABASE_URL.includes("PASTE YOUR") &&
+        !SUPABASE_ANON_KEY.includes("PASTE YOUR") &&
+        (SUPABASE_URL.startsWith("http://") || SUPABASE_URL.startsWith("https://"))
+      );
+    }
+
+    // Create Supabase client safely
+    const sb = (window.supabase && isConfigured())
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true },
+        })
+      : null;
+
+    // -------------------------------------------------------------------------
+    // CONSTANTS & WORKOUT TEMPLATES
+    // -------------------------------------------------------------------------
+    const DEFAULT_PRICES = { '1 Month': 1000, '3 Months': 2700, '6 Months': 5000, '12 Months': 9000 };
+    const PLAN_NAMES = ['1 Month', '3 Months', '6 Months', '12 Months'];
+    const PLAN_MONTHS = { '1 Month': 1, '3 Months': 3, '6 Months': 6, '12 Months': 12 };
+    const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const WORKOUT_TEMPLATES = [
+      {
+        name: 'Beginner Full Body Foundation',
+        goal: 'Build Strength & Form',
+        description: 'Perfect 6-day starter program focusing on compound lifts, core stability, and active cardio.',
+        days: [
+          { day: 'Monday', focus: 'Upper Body Push', exercises: [{ name: 'Flat Dumbbell Press', sets: '3', reps: '12' }, { name: 'Seated Shoulder Press', sets: '3', reps: '10' }, { name: 'Incline Push-ups', sets: '3', reps: '12' }, { name: 'Tricep Rope Pushdown', sets: '3', reps: '15' }] },
+          { day: 'Tuesday', focus: 'Lower Body Basics', exercises: [{ name: 'Goblet Squats', sets: '3', reps: '12' }, { name: 'Leg Press', sets: '3', reps: '12' }, { name: 'Lying Leg Curls', sets: '3', reps: '12' }, { name: 'Standing Calf Raises', sets: '4', reps: '15' }] },
+          { day: 'Wednesday', focus: 'Core & Light Cardio', exercises: [{ name: 'Incline Treadmill Walk', sets: '1', reps: '20 min' }, { name: 'Plank Hold', sets: '3', reps: '45 sec' }, { name: 'Dead Bug', sets: '3', reps: '12/side' }, { name: 'Bird Dog', sets: '3', reps: '10/side' }] },
+          { day: 'Thursday', focus: 'Upper Body Pull', exercises: [{ name: 'Lat Pulldown', sets: '3', reps: '12' }, { name: 'Seated Cable Row', sets: '3', reps: '12' }, { name: 'Face Pulls', sets: '3', reps: '15' }, { name: 'Dumbbell Bicep Curls', sets: '3', reps: '12' }] },
+          { day: 'Friday', focus: 'Full Body Circuit', exercises: [{ name: 'Kettlebell Swings', sets: '3', reps: '15' }, { name: 'Walking Lunges', sets: '3', reps: '10/leg' }, { name: 'Push-ups', sets: '3', reps: '10' }, { name: 'Hammer Curls', sets: '3', reps: '12' }] },
+          { day: 'Saturday', focus: 'Mobility & Conditioning', exercises: [{ name: 'Cycling / Elliptical', sets: '1', reps: '25 min' }, { name: 'Cat-Cow Stretch', sets: '2', reps: '10' }, { name: 'Hip Flexor Stretch', sets: '2', reps: '45 sec' }, { name: 'Hanging Knee Raises', sets: '3', reps: '12' }] },
+        ],
+      },
+      {
+        name: 'Fat Loss Shred Protocol',
+        goal: 'Burn Fat & Retain Muscle',
+        description: 'High-energy 6-day metabolic split combining supersets, resistance training & HIIT finishers.',
+        days: [
+          { day: 'Monday', focus: 'Push + HIIT Finisher', exercises: [{ name: 'Barbell Bench Press', sets: '4', reps: '10' }, { name: 'Lateral Raises', sets: '4', reps: '15' }, { name: 'Dips', sets: '3', reps: '12' }, { name: 'Treadmill Sprints', sets: '8', reps: '30s/30s' }] },
+          { day: 'Tuesday', focus: 'Legs & Metabolic Burn', exercises: [{ name: 'Barbell Squat', sets: '4', reps: '12' }, { name: 'Romanian Deadlift', sets: '4', reps: '12' }, { name: 'Jump Squats', sets: '3', reps: '15' }, { name: 'Mountain Climbers', sets: '4', reps: '40 sec' }] },
+          { day: 'Wednesday', focus: 'Pull + Core Blast', exercises: [{ name: 'Pull-ups', sets: '4', reps: '10' }, { name: 'Single-Arm DB Row', sets: '4', reps: '12' }, { name: 'EZ-Bar Curl', sets: '3', reps: '12' }, { name: 'Russian Twists', sets: '3', reps: '20' }] },
+          { day: 'Thursday', focus: 'HIIT Conditioning', exercises: [{ name: 'Battle Ropes', sets: '5', reps: '30 sec' }, { name: 'Burpees', sets: '4', reps: '15' }, { name: 'Box Jumps', sets: '4', reps: '12' }, { name: 'Rowing Machine', sets: '1', reps: '15 min' }] },
+          { day: 'Friday', focus: 'Full Body Superset', exercises: [{ name: 'Dumbbell Thrusters', sets: '4', reps: '12' }, { name: 'Renegade Rows', sets: '3', reps: '10/side' }, { name: 'Cable Chest Fly', sets: '3', reps: '15' }, { name: 'Reverse Lunges', sets: '3', reps: '12/leg' }] },
+          { day: 'Saturday', focus: 'Abs & Steady Cardio', exercises: [{ name: 'Incline Walk / Jog', sets: '1', reps: '35 min' }, { name: 'Hanging Leg Raises', sets: '4', reps: '12' }, { name: 'Cable Woodchoppers', sets: '3', reps: '15/side' }, { name: 'Plank to Push-up', sets: '3', reps: '12' }] },
+        ],
+      },
+      {
+        name: 'Muscle Gain Hypertrophy',
+        goal: 'Maximize Lean Muscle Mass',
+        description: 'Classic 6-day Push / Pull / Legs hypertrophy split engineered for progressive overload.',
+        days: [
+          { day: 'Monday', focus: 'Push A (Chest Focus)', exercises: [{ name: 'Barbell Bench Press', sets: '4', reps: '8' }, { name: 'Incline DB Press', sets: '4', reps: '10' }, { name: 'Overhead Press', sets: '3', reps: '8' }, { name: 'Cable Lateral Raises', sets: '4', reps: '15' }, { name: 'Overhead Tricep Ext.', sets: '3', reps: '12' }] },
+          { day: 'Tuesday', focus: 'Pull A (Thickness)', exercises: [{ name: 'Deadlift', sets: '4', reps: '6' }, { name: 'Barbell Row', sets: '4', reps: '10' }, { name: 'Lat Pulldown', sets: '3', reps: '12' }, { name: 'Rear Delt Fly', sets: '4', reps: '15' }, { name: 'Barbell Bicep Curl', sets: '3', reps: '10' }] },
+          { day: 'Wednesday', focus: 'Legs A (Quads)', exercises: [{ name: 'Back Squat', sets: '4', reps: '8' }, { name: 'Leg Press', sets: '4', reps: '12' }, { name: 'Leg Extensions', sets: '3', reps: '15' }, { name: 'Seated Leg Curl', sets: '3', reps: '12' }, { name: 'Standing Calf Raise', sets: '5', reps: '15' }] },
+          { day: 'Thursday', focus: 'Push B (Shoulders)', exercises: [{ name: 'DB Shoulder Press', sets: '4', reps: '10' }, { name: 'Flat DB Press', sets: '4', reps: '10' }, { name: 'Pec Deck Fly', sets: '3', reps: '15' }, { name: 'Lateral Raises', sets: '4', reps: '15' }, { name: 'Rope Pushdown', sets: '4', reps: '12' }] },
+          { day: 'Friday', focus: 'Pull B (Width)', exercises: [{ name: 'Wide Pull-ups', sets: '4', reps: '8-10' }, { name: 'Chest-Supported Row', sets: '4', reps: '10' }, { name: 'Straight-Arm Pulldown', sets: '3', reps: '15' }, { name: 'Incline DB Curl', sets: '3', reps: '12' }, { name: 'Hammer Curls', sets: '3', reps: '12' }] },
+          { day: 'Saturday', focus: 'Legs B (Hamstring)', exercises: [{ name: 'Romanian Deadlift', sets: '4', reps: '10' }, { name: 'Bulgarian Split Squat', sets: '3', reps: '10/leg' }, { name: 'Hip Thrusts', sets: '4', reps: '12' }, { name: 'Lying Leg Curl', sets: '4', reps: '12' }, { name: 'Seated Calf Raise', sets: '4', reps: '15' }] },
+        ],
+      },
+    ];
+
+    // -------------------------------------------------------------------------
+    // CRISP INLINE SVG ICONS (zero external icon dependency)
+    // -------------------------------------------------------------------------
+    const ICONS = {
+      dumbbell: '<path d="M6.5 6.5 17.5 17.5"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      whatsapp: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+      scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+      chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+      phone: '<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>',
+      check: '<path d="M20 6 9 17l-5-5"/>',
+      checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+      xCircle: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+      alert: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+      arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+      arrowLeft: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+      copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+      rupee: '<path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/>',
+      clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+      home: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+      settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+      logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+      card: '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+      list: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+      trainer: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>',
+      plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+      search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+      trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+      edit: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+      db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+      menu: '<line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>',
+      x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+      chevronDown: '<path d="m6 9 6 6 6-6"/>',
+      zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+      shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+      printer: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/>',
+      sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+      calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
+      camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+      refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+      backspace: '<path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" x2="12" y1="9" y2="15"/><line x1="12" x2="18" y1="9" y2="15"/>',
+      ext: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    };
+    function ic(name, cls = 'w-5 h-5') {
+      return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // UTILITIES & FORMATTING
+    // -------------------------------------------------------------------------
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmtINR = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+    function parseDate(s) {
+      if (!s) return new Date(NaN);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        const [y, m, d] = s.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+      return new Date(s);
+    }
+    function fmtDate(s) {
+      const d = parseDate(s);
+      if (isNaN(d)) return '—';
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+    function fmtDateTime(s) {
+      const d = new Date(s);
+      if (isNaN(d)) return '—';
+      return `${fmtDate(d)}, ${d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}`;
+    }
+    function toISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function todayISO() { return toISO(new Date()); }
+    function addMonths(iso, months) {
+      const d = parseDate(iso);
+      const day = d.getDate();
+      d.setMonth(d.getMonth() + months);
+      if (d.getDate() < day) d.setDate(0);
+      return toISO(d);
+    }
+    function calcExpiry(startISO, plan) { return addMonths(startISO, PLAN_MONTHS[plan] || 1); }
+    function daysUntil(s) {
+      const t = parseDate(s);
+      if (isNaN(t)) return -999;
+      const now = new Date(); now.setHours(0, 0, 0, 0); t.setHours(0, 0, 0, 0);
+      return Math.round((t - now) / 86400000);
+    }
+    function cleanPhone(p) {
+      const d = String(p || '').replace(/\D/g, '');
+      return d.length > 10 && d.startsWith('91') ? d.slice(-10) : d.slice(-10);
+    }
+    function fmtPhone(p) {
+      const d = cleanPhone(p);
+      return d.length === 10 ? `+91 ${d.slice(0, 5)} ${d.slice(5)}` : (p ? `+91 ${p}` : '—');
+    }
+    function initials(name) {
+      return String(name || 'G').trim().split(/\s+/).slice(0, 2).map((w) => (w[0] || '').toUpperCase()).join('');
+    }
+    function genGymCode() {
+      const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let r = ''; for (let i = 0; i < 6; i++) r += c[Math.floor(Math.random() * c.length)];
+      return r;
+    }
+    function genReceiptNo() {
+      const d = new Date();
+      return `GD-${String(d.getFullYear()).slice(-2)}${String(d.getMonth() + 1).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
+    }
+    function getPlanPrice(prices, plan) {
+      return (prices && Number(prices[plan]) > 0) ? Number(prices[plan]) : (DEFAULT_PRICES[plan] || 1000);
+    }
+    function openWA(phone, msg) {
+      const d = cleanPhone(phone);
+      if (d.length < 10) return toast('Invalid phone number for WhatsApp', 'error');
+      window.open(`https://wa.me/91${d}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+    function reminderMsg(m, gymName) {
+      return `Hi ${m.name}, your ${m.plan} membership at ${gymName} expires on ${fmtDate(m.expiry_date)}. Please renew to continue your workouts. Fee: ${fmtINR(m.fee)}. Thank you! 💪`;
+    }
+    function openMemberWA(id) {
+      const m = state.members.find((x) => x.id === id);
+      if (!m || !state.gym) return;
+      openWA(m.phone, reminderMsg(m, state.gym.gym_name));
+    }
+    function openPortalRenewWA() {
+      const d = state.memberPortal;
+      if (!d) return;
+      const msg = `Hi ${d.gym.gym_name}! I'm ${d.member.name} (${fmtPhone(d.member.phone)}). I'd like to renew my ${d.member.plan} plan (expires ${fmtDate(d.member.expiry_date)}).`;
+      openWA(d.gym.phone, msg);
+    }
+    function updatePlanFee(inputId, plan) {
+      const el = document.getElementById(inputId);
+      if (el && state.gym) el.value = getPlanPrice(state.gym.plan_prices, plan);
+    }
+    function memberStatus(exp) {
+      const d = daysUntil(exp);
+      if (d < 0) return { key: 'expired', label: `Expired (${Math.abs(d)}d)`, cls: 'bg-red-500/15 text-red-400 border border-red-500/30' };
+      if (d <= 3) return { key: 'due_soon', label: d === 0 ? 'Due Today' : `Due in ${d}d`, cls: 'bg-amber-500/15 text-amber-300 border border-amber-500/30' };
+      return { key: 'active', label: 'Active', cls: 'bg-[#FF6B00]/15 text-[#FF6B00] border border-[#FF6B00]/30' };
+    }
+    function gymBadge(status) {
+      const map = {
+        active: 'bg-[#FF6B00]/15 text-[#FF6B00] border-[#FF6B00]/30',
+        trial: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        expired: 'bg-red-500/15 text-red-400 border-red-500/30',
+        suspended: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+      };
+      return `<span class="badge border capitalize ${map[status] || map.trial}">${esc(status)}</span>`;
+    }
+    function avatarHtml(name, url, sizeCls = 'w-10 h-10 text-sm') {
+      if (url) return `<img src="${esc(url)}" alt="${esc(name)}" class="${sizeCls} rounded-full object-cover border border-white/15 shrink-0" />`;
+      return `<div class="${sizeCls} rounded-full bg-[#FF6B00]/15 border border-[#FF6B00]/30 text-[#FF6B00] font-bold flex items-center justify-center shrink-0">${esc(initials(name))}</div>`;
+    }
+    function last6Months() {
+      const res = []; const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        res.push({ key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleString('en-IN', { month: 'short' }) });
+      }
+      return res;
+    }
+
+    function toast(msg, type = 'info') {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      const styles = type === 'success'
+        ? 'bg-[#1e1107]/95 border-[#FF6B00]/45 text-white'
+        : type === 'error'
+        ? 'bg-[#220b0b]/95 border-red-500/45 text-white'
+        : 'bg-[#161616]/95 border-white/20 text-white';
+      const iconHtml = type === 'success'
+        ? `<span class="text-[#FF6B00] shrink-0">${ic('checkCircle', 'w-5 h-5')}</span>`
+        : type === 'error'
+        ? `<span class="text-red-400 shrink-0">${ic('alert', 'w-5 h-5')}</span>`
+        : `<span class="text-sky-400 shrink-0">${ic('zap', 'w-5 h-5')}</span>`;
+      el.className = `pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-xl anim-up ${styles}`;
+      el.innerHTML = `${iconHtml}<p class="text-sm font-medium leading-snug flex-1">${esc(msg)}</p>`;
+      root.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3800);
+    }
+
+    // -------------------------------------------------------------------------
+    // APP STATE
+    // -------------------------------------------------------------------------
+    const state = {
+      view: 'landing', // landing | setup | auth | owner | member | admin
+      dbStatus: isConfigured() ? 'checking' : 'not_configured',
+      dbError: '',
+      authMode: 'login', // login | signup
+      authTab: 'owner', // owner | member
+      signupPlan: 'pro',
+      openFaq: 0,
+      drawerOpen: false,
+      ownerPage: 'dashboard',
+      memberFilter: 'all',
+      memberSearch: '',
+      kioskPhone: '',
+      kioskResult: null,
+      kioskTimer: null,
+      sessionUser: null,
+      gym: null,
+      members: [],
+      trainers: [],
+      workouts: [],
+      payments: [],
+      attendance: [],
+      paymentRequests: [],
+      platformSettings: { razorpay_link_499: '', razorpay_link_999: '' },
+      adminGyms: [],
+      adminRequests: [],
+      adminSearch: '',
+      memberPortal: null,
+    };
+
+    try {
+      const saved = localStorage.getItem('gymdesk_member_portal_session');
+      if (saved) state.memberPortal = JSON.parse(saved);
+    } catch {}
+
+    // -------------------------------------------------------------------------
+    // DATABASE HELPERS
+    // -------------------------------------------------------------------------
+    async function checkDB() {
+      if (!isConfigured() || !sb) {
+        state.dbStatus = 'not_configured';
+        state.dbError = 'Paste your Supabase Project URL & Anon Key inside GymDesk.html (top lines).';
+        return false;
+      }
+      try {
+        const { error } = await sb.rpc('member_portal', { p_gym_code: '__CHECK__', p_phone: '0000000000' });
+        if (error) {
+          const msg = (error.message || '').toLowerCase();
+          if (error.code === 'PGRST202' || error.code === '42883' || error.code === '42P01' || msg.includes('does not exist') || msg.includes('could not find the function') || msg.includes('schema cache')) {
+            state.dbStatus = 'missing_tables';
+            state.dbError = error.message;
+            return false;
+          }
+          if (msg.includes('failed to fetch') || msg.includes('network')) {
+            state.dbStatus = 'network';
+            state.dbError = error.message;
+            return false;
+          }
+        }
+        state.dbStatus = 'ok';
+        state.dbError = '';
+        return true;
+      } catch (e) {
+        state.dbStatus = 'network';
+        state.dbError = e.message || 'Network error';
+        return false;
+      }
+    }
+
+    async function ensureWorkouts(gymId) {
+      const { data } = await sb.from('workout_plans').select('id').eq('gym_id', gymId).limit(1);
+      if (data && data.length > 0) return;
+      await sb.from('workout_plans').insert(WORKOUT_TEMPLATES.map((t) => ({
+        gym_id: gymId, name: t.name, goal: t.goal, description: t.description, days: t.days, is_demo: false,
+      })));
+    }
+
+    async function loadOwnerData(userId) {
+      const { data: g, error } = await sb.from('gyms').select('*').eq('owner_id', userId).maybeSingle();
+      if (error) throw error;
+      if (!g) { state.gym = null; return; }
+      state.gym = g;
+      await ensureWorkouts(g.id);
+      const [mR, tR, wR, pR, aR, prR, psR] = await Promise.all([
+        sb.from('members').select('*').eq('gym_id', g.id).order('created_at', { ascending: false }),
+        sb.from('trainers').select('*').eq('gym_id', g.id).order('created_at', { ascending: true }),
+        sb.from('workout_plans').select('*').eq('gym_id', g.id).order('created_at', { ascending: true }),
+        sb.from('payments').select('*').eq('gym_id', g.id).order('paid_at', { ascending: false }),
+        sb.from('attendance').select('*').eq('gym_id', g.id).order('checked_in_at', { ascending: false }).limit(200),
+        sb.from('payment_requests').select('*').eq('gym_id', g.id).order('created_at', { ascending: false }),
+        sb.from('platform_settings').select('*').eq('id', 1).maybeSingle(),
+      ]);
+      state.members = mR.data || [];
+      state.trainers = tR.data || [];
+      state.workouts = wR.data || [];
+      state.payments = pR.data || [];
+      state.attendance = aR.data || [];
+      state.paymentRequests = prR.data || [];
+      if (psR.data) state.platformSettings = psR.data;
+    }
+
+    async function loadAdminData() {
+      const [gR, mR, rR, psR] = await Promise.all([
+        sb.from('gyms').select('*').order('created_at', { ascending: false }),
+        sb.from('members').select('gym_id'),
+        sb.from('payment_requests').select('*').order('created_at', { ascending: false }),
+        sb.from('platform_settings').select('*').eq('id', 1).maybeSingle(),
+      ]);
+      const counts = {};
+      (mR.data || []).forEach((x) => { counts[x.gym_id] = (counts[x.gym_id] || 0) + 1; });
+      state.adminGyms = (gR.data || []).map((g) => ({ ...g, member_count: counts[g.id] || 0 }));
+      state.adminRequests = rR.data || [];
+      if (psR.data) state.platformSettings = psR.data;
+    }
+
+    async function uploadMedia(file, folder) {
+      if (!file.type.startsWith('image/')) throw new Error('Choose a JPG, PNG, or WEBP image.');
+      if (file.size > 5 * 1024 * 1024) throw new Error('Image must be under 5 MB.');
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const { error } = await sb.storage.from('gym-media').upload(path, file, { upsert: true, contentType: file.type });
+      if (error) throw new Error('Upload failed: ' + error.message);
+      return sb.storage.from('gym-media').getPublicUrl(path).data.publicUrl;
+    }
+
+    // -------------------------------------------------------------------------
+    // SVG CHARTS
+    // -------------------------------------------------------------------------
+    function barChartSvg(data, valueKey = 'value', labelPrefix = '₹') {
+      const max = Math.max(1, ...data.map((d) => d[valueKey] || 0));
+      return `
+        <div class="h-56 flex items-end justify-between gap-2 sm:gap-4 pt-6 px-1">
+          ${data.map((d, i) => {
+            const val = Number(d[valueKey]) || 0;
+            const pct = Math.max(val > 0 ? 6 : 2, Math.round((val / max) * 100));
+            const label = labelPrefix === '₹' ? (val >= 1000 ? '₹' + (val / 1000).toFixed(val % 1000 === 0 ? 0 : 1) + 'k' : '₹' + val) : val;
+            return `
+              <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
+                <span class="text-[10px] font-mono text-white/55 group-hover:text-[#FF6B00] transition-colors">${esc(label)}</span>
+                <div class="w-full max-w-[52px] rounded-t-lg transition-all duration-700 ${i === data.length - 1 ? 'bg-[#FF6B00] shadow-lime-sm' : 'bg-[#FF6B00]/45 group-hover:bg-[#FF6B00]/80'}" style="height:${pct}%"></div>
+                <span class="text-[11px] font-medium text-white/55">${esc(d.label)}</span>
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function donutChartSvg(slices) {
+      const total = slices.reduce((s, x) => s + x.value, 0) || 1;
+      const r = 42; const c = 2 * Math.PI * r; let offset = 0;
+      const arcs = slices.filter((s) => s.value > 0).map((s) => {
+        const len = (s.value / total) * c;
+        const arc = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-offset}" />`;
+        offset += len; return arc;
+      }).join('');
+      return `
+        <div class="flex flex-col items-center gap-4">
+          <svg viewBox="0 0 120 120" class="w-36 h-36 -rotate-90">
+            <circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="18" />
+            ${arcs}
+          </svg>
+          <div class="w-full space-y-2 text-xs">
+            ${slices.map((s) => `
+              <div class="flex items-center justify-between">
+                <span class="flex items-center gap-2 text-white/75"><span class="w-2.5 h-2.5 rounded-full" style="background:${s.color}"></span>${esc(s.name)}</span>
+                <span class="font-bold text-white">${fmtINR(s.value)} <span class="text-white/40 font-normal">(${total > 0 ? Math.round((s.value / total) * 100) : 0}%)</span></span>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // MODALS
+    // -------------------------------------------------------------------------
+    function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+    function openModal(title, subtitle, bodyHtml, maxW = 'max-w-lg') {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
+          <div class="absolute inset-0 bg-black/75 backdrop-blur-sm anim-fade" onclick="closeModal()"></div>
+          <div class="relative w-full ${maxW} max-h-[90vh] flex flex-col bg-[#121212] border border-white/15 rounded-2xl shadow-2xl overflow-hidden anim-up">
+            <div class="flex items-start justify-between gap-4 px-5 py-4 border-b border-white/[0.08] shrink-0">
+              <div><h3 class="text-lg font-bold text-white">${esc(title)}</h3>${subtitle ? `<p class="text-xs text-white/50 mt-0.5">${esc(subtitle)}</p>` : ''}</div>
+              <button onclick="closeModal()" class="p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/10">${ic('x', 'w-5 h-5')}</button>
+            </div>
+            <div class="overflow-y-auto p-5">${bodyHtml}</div>
+          </div>
+        </div>`;
+    }
+
+    function openReceiptModal(rec) {
+      const waMsg = [
+        `*Payment Receipt — ${rec.gym_name}*`,
+        `Receipt No: ${rec.receipt_no}`,
+        `Member: ${rec.member_name}`,
+        `Plan: ${rec.plan}`,
+        `Amount Paid: ${fmtINR(rec.amount)}`,
+        `Mode: ${rec.mode}`,
+        `Date: ${fmtDate(rec.paid_at)}`,
+        `Valid Till: ${fmtDate(rec.valid_till)}`,
+        '',
+        'Thank you for being part of our fitness family! 💪',
+      ].join('\n');
+      window._lastReceiptWA = { phone: rec.member_phone, msg: waMsg };
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div class="w-full max-w-md bg-[#121212] border border-white/15 rounded-2xl shadow-2xl overflow-hidden anim-up">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.08] no-print">
+              <div class="flex items-center gap-2 text-[#FF6B00] text-sm font-bold">${ic('checkCircle', 'w-4 h-4')} Payment Receipt</div>
+              <button onclick="closeModal()" class="p-1.5 rounded-lg text-white/50 hover:text-white">${ic('x', 'w-5 h-5')}</button>
+            </div>
+            <div class="p-5 print-receipt">
+              <div class="bg-white text-zinc-900 rounded-xl p-6 border border-zinc-200">
+                <div class="flex items-center justify-between border-b border-dashed border-zinc-300 pb-4 mb-4">
+                  <div class="flex items-center gap-3">
+                    ${rec.gym_logo ? `<img src="${esc(rec.gym_logo)}" class="w-12 h-12 rounded-xl object-cover" />` : `<div class="w-12 h-12 rounded-xl bg-zinc-900 text-[#FF6B00] flex items-center justify-center">${ic('dumbbell', 'w-6 h-6')}</div>`}
+                    <div><div class="font-display font-bold text-lg leading-tight">${esc(rec.gym_name)}</div><div class="text-xs text-zinc-500">${esc(rec.gym_city || '')} • ${esc(fmtPhone(rec.gym_phone))}</div></div>
+                  </div>
+                  <span class="text-[10px] font-extrabold px-2 py-1 rounded bg-emerald-100 text-emerald-700">PAID</span>
+                </div>
+                <div class="flex justify-between text-xs text-zinc-500 mb-4">
+                  <div><div class="uppercase text-[10px] font-semibold">Receipt No</div><div class="font-mono font-bold text-zinc-900 text-sm">${esc(rec.receipt_no)}</div></div>
+                  <div class="text-right"><div class="uppercase text-[10px] font-semibold">Date</div><div class="font-semibold text-zinc-900 text-sm">${fmtDate(rec.paid_at)}</div></div>
+                </div>
+                <div class="space-y-2 text-sm border-y border-dashed border-zinc-300 py-4 mb-4">
+                  <div class="flex justify-between"><span class="text-zinc-500">Member</span><span class="font-bold">${esc(rec.member_name)}</span></div>
+                  <div class="flex justify-between"><span class="text-zinc-500">Phone</span><span>${esc(fmtPhone(rec.member_phone))}</span></div>
+                  <div class="flex justify-between"><span class="text-zinc-500">Plan</span><span class="font-semibold">${esc(rec.plan)}</span></div>
+                  <div class="flex justify-between"><span class="text-zinc-500">Mode</span><span class="font-semibold">${esc(rec.mode)}</span></div>
+                  <div class="flex justify-between"><span class="text-zinc-500">Valid Till</span><span class="font-bold text-emerald-700">${fmtDate(rec.valid_till)}</span></div>
+                </div>
+                <div class="flex items-center justify-between bg-zinc-950 text-white rounded-xl px-4 py-3">
+                  <span class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Amount Paid</span>
+                  <span class="text-2xl font-display font-bold text-[#FF6B00]">${fmtINR(rec.amount)}</span>
+                </div>
+                <p class="text-center text-[11px] text-zinc-400 mt-4">Thank you for training with ${esc(rec.gym_name)}. Powered by Sunny Fit Desk.</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 flex flex-col sm:flex-row gap-2.5 no-print">
+              <button onclick="window.print()" class="btn-secondary flex-1 text-sm">${ic('printer', 'w-4 h-4')} Print / Download</button>
+              <button onclick="openWA(window._lastReceiptWA.phone, window._lastReceiptWA.msg)" class="btn-primary flex-1 text-sm">${ic('whatsapp', 'w-4 h-4')} Send on WhatsApp</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // LOGO & SHARED MARKUP
+    // -------------------------------------------------------------------------
+    function logoHtml(sub = '') {
+      return `
+        <div class="inline-flex items-center gap-2.5 select-none">
+          <div class="w-9 h-9 rounded-xl bg-[#FF6B00] text-[#0A0A0A] flex items-center justify-center shadow-lime-sm shrink-0">${ic('dumbbell', 'w-5 h-5')}</div>
+          <div class="leading-none">
+            <div class="text-xl font-display font-bold text-white tracking-tight whitespace-nowrap">Sunny Fit <span class="text-[#FF6B00]">Desk</span></div>
+            ${sub ? `<div class="text-[10px] text-white/45 font-medium mt-0.5">${esc(sub)}</div>` : ''}
+          </div>
+        </div>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW: LANDING PAGE
+    // -------------------------------------------------------------------------
+    function renderLanding() {
+      const features = [
+        ['users', 'Member Management', 'Photos, plans, expiry dates, assigned trainers & workout splits in seconds.'],
+        ['whatsapp', 'WhatsApp Fee Reminders', 'One-tap renewal reminders and digital payment receipts straight on WhatsApp.'],
+        ['scan', 'Check-in Desk Kiosk', 'Full-screen keypad check-in. Green welcome for active plans, red alert for expired.'],
+        ['chart', 'Income Reports', 'Monthly collections, UPI/Cash/Card splits & new member growth charts.'],
+        ['phone', 'Member App', 'Members log in with Gym Code + phone number to check days left & workouts.'],
+        ['dumbbell', 'Trainers & Workouts', 'Assign personal trainers and customizable 6-day weekly workout splits.'],
+      ];
+      const faqs = [
+        ['Do gym members need an email or password?', 'No! Members just enter your 6-character Gym Code and registered phone number to view days left, attendance, receipts, trainer & today’s workout.'],
+        ['How do WhatsApp reminders work?', 'No API setup required. Clicking Send WhatsApp Reminder opens WhatsApp with a pre-filled message addressed to the member’s +91 number.'],
+        ['Can I install Sunny Fit Desk on Android?', 'Yes! Sunny Fit Desk is a full PWA — add it to your Android home screen for a full-screen app experience.'],
+        ['Can I test with sample data first?', 'Yes! Inside Settings click "Load Demo Data" to add 15 realistic Indian members, 2 trainers, 6 months of payments & check-ins.'],
+      ];
+      const banner = !isConfigured() ? `
+        <div class="bg-[#FF6B00] text-[#0A0A0A] px-4 py-2 text-xs font-bold flex flex-wrap items-center justify-center gap-3">
+          <span>Setup Mode: Connect your Supabase project to activate login &amp; live data.</span>
+          <button onclick="state.view='setup';render()" class="underline font-extrabold">Open Database Setup →</button>
+        </div>` : '';
+      return `
+        ${banner}
+        <div class="min-h-screen bg-[#0A0A0A] text-white">
+          <header class="sticky top-0 z-40 border-b border-white/[0.06] bg-[#0A0A0A]/85 backdrop-blur-xl">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+              <a href="#top">${logoHtml()}</a>
+              <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-white/65">
+                <a href="#features" class="hover:text-[#FF6B00]">Features</a>
+                <a href="#how" class="hover:text-[#FF6B00]">How it Works</a>
+                <a href="#pricing" class="hover:text-[#FF6B00]">Pricing</a>
+                <a href="#faq" class="hover:text-[#FF6B00]">FAQ</a>
+              </nav>
+              <div class="flex items-center gap-2">
+                <button onclick="goAuth('login','owner')" class="btn-secondary text-xs sm:text-sm py-2 px-3.5">Login</button>
+                <button onclick="goAuth('signup','owner','pro')" class="btn-primary text-xs sm:text-sm py-2 px-3.5 hidden sm:inline-flex">Start Free Trial</button>
+              </div>
+            </div>
+          </header>
+
+          <section id="top" class="pt-14 pb-16 sm:pt-20 sm:pb-24 px-4 sm:px-6 lime-grid radial-glow">
+            <div class="max-w-7xl mx-auto text-center">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FF6B00]/10 border border-[#FF6B00]/30 text-[#FF6B00] text-xs font-bold mb-6">
+                ${ic('zap', 'w-3.5 h-3.5')} Built for Indian Gym Owners • 14-Day Free Trial
+              </div>
+              <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-bold tracking-tight leading-[1.06] max-w-4xl mx-auto">
+                Run Your Gym on <span class="text-[#FF6B00]">Autopilot</span>
+              </h1>
+              <p class="mt-5 text-base sm:text-xl text-white/65 max-w-2xl mx-auto leading-relaxed">
+                Manage members, WhatsApp fee reminders, check-in desk kiosk, receipts, trainers &amp; income reports — all in one sleek app.
+              </p>
+              <div class="mt-8 flex flex-col sm:flex-row justify-center gap-3.5">
+                <button onclick="goAuth('signup','owner','pro')" class="btn-primary py-3.5 px-7 text-base shadow-lime">Start 14-Day Free Trial ${ic('arrowRight', 'w-5 h-5')}</button>
+                <button onclick="goAuth('login','owner')" class="btn-secondary py-3.5 px-7 text-base">Login</button>
+              </div>
+              <div class="mt-4">
+                <button onclick="goAuth('login','member')" class="text-xs font-semibold text-[#FF6B00]/90 underline underline-offset-4 hover:text-[#FF6B00]">Are you a gym member? Open Member Portal →</button>
+              </div>
+
+              <!-- Animated Dashboard Mockup -->
+              <div class="mt-14 max-w-5xl mx-auto anim-float">
+                <div class="rounded-3xl p-1.5 bg-gradient-to-b from-[#FF6B00]/40 via-white/10 to-white/5 shadow-2xl">
+                  <div class="rounded-[20px] bg-[#0F0F0F] overflow-hidden text-left">
+                    <div class="flex items-center justify-between px-4 py-3 bg-[#141414] border-b border-white/[0.06]">
+                      <div class="flex gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500/70"></span><span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span><span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span></div>
+                      <span class="text-[11px] font-mono text-white/45">Sunny Fit Desk Live Dashboard • Code: IRON92</span>
+                      <span class="w-8"></span>
+                    </div>
+                    <div class="p-4 sm:p-6">
+                      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+                        ${[['Active Members', '184', 'text-white'], ['Fees Due Today', '7', 'text-amber-300'], ['Expired Members', '4', 'text-red-400'], ['This Month Income', '₹94,200', 'text-[#FF6B00]']].map(([l, v, c]) => `
+                          <div class="p-3.5 rounded-2xl bg-[#161616] border border-white/[0.07]">
+                            <div class="text-[11px] text-white/50">${l}</div>
+                            <div class="text-xl sm:text-2xl font-display font-bold mt-1 ${c}">${v}</div>
+                          </div>`).join('')}
+                      </div>
+                      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <div class="lg:col-span-2 p-4 rounded-2xl bg-[#161616] border border-white/[0.07]">
+                          <div class="flex justify-between items-center mb-3"><span class="text-sm font-bold">Monthly Income</span><span class="badge bg-[#FF6B00]/15 text-[#FF6B00]">+19% MoM</span></div>
+                          <div class="h-32 flex items-end gap-3 px-1">
+                            ${[['Jul', 46], ['Aug', 60], ['Sep', 54], ['Oct', 72], ['Nov', 84], ['Dec', 100]].map(([m, h], i) => `
+                              <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                                <div class="w-full rounded-t-lg ${i === 5 ? 'bg-[#FF6B00] shadow-lime-sm' : 'bg-[#FF6B00]/35'}" style="height:${h}%"></div>
+                                <span class="text-[10px] text-white/50">${m}</span>
+                              </div>`).join('')}
+                          </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-[#161616] border border-white/[0.07] space-y-2.5">
+                          <div class="text-sm font-bold">Live Check-ins</div>
+                          ${[['Aarav Sharma', '07:12 AM', '55d left', true], ['Priya Nair', '07:28 AM', '130d left', true], ['Vikas Yadav', '07:41 AM', 'Expired', false]].map(([n, t, b, ok]) => `
+                            <div class="flex justify-between items-center p-2.5 rounded-xl bg-white/[0.03]">
+                              <div><div class="text-xs font-bold">${n}</div><div class="text-[10px] text-white/45">${t}</div></div>
+                              <span class="badge text-[10px] ${ok ? 'bg-[#FF6B00]/15 text-[#FF6B00]' : 'bg-red-500/15 text-red-400'}">${b}</span>
+                            </div>`).join('')}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="features" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+              <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#FF6B00]">Everything You Need</span>
+              <h2 class="mt-2 text-3xl sm:text-5xl font-display font-bold">Built for Indian gyms</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${features.map(([icon, t, d]) => `
+                <div class="glass-card glass-card-hover p-6">
+                  <div class="w-12 h-12 rounded-2xl bg-[#FF6B00]/12 border border-[#FF6B00]/25 text-[#FF6B00] flex items-center justify-center mb-4">${ic(icon, 'w-6 h-6')}</div>
+                  <h3 class="text-lg font-bold">${t}</h3>
+                  <p class="text-sm text-white/55 mt-2 leading-relaxed">${d}</p>
+                </div>`).join('')}
+            </div>
+          </section>
+
+          <section id="how" class="py-20 px-4 sm:px-6 border-y border-white/[0.06] bg-[#0D0D0D]">
+            <div class="max-w-7xl mx-auto">
+              <h2 class="text-3xl sm:text-5xl font-display font-bold text-center mb-12">Live in 3 simple steps</h2>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                ${[['01', 'Sign up in 60 seconds', 'Get your unique 6-digit Gym Code and 14-day free trial instantly.'], ['02', 'Add members & fees', 'Add members with photos, past start dates & custom plan prices.'], ['03', 'Collect on autopilot', 'Send WhatsApp reminders, issue receipts & track desk check-ins.']].map(([n, t, d]) => `
+                  <div class="p-6 rounded-2xl bg-[#131313] border border-white/[0.08]">
+                    <div class="text-5xl font-display font-bold text-[#FF6B00]/25 mb-3">${n}</div>
+                    <h3 class="text-xl font-bold">${t}</h3>
+                    <p class="text-sm text-white/55 mt-2">${d}</p>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </section>
+
+          <section id="pricing" class="py-20 px-4 sm:px-6 max-w-5xl mx-auto">
+            <h2 class="text-3xl sm:text-5xl font-display font-bold text-center mb-12">Simple, honest pricing</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="glass-card p-7 flex flex-col">
+                <div class="text-sm font-bold uppercase text-white/60">Basic</div>
+                <div class="mt-2 flex items-baseline gap-1"><span class="text-5xl font-display font-bold">₹499</span><span class="text-white/45 text-sm">/month</span></div>
+                <ul class="mt-6 space-y-3 text-sm text-white/80 flex-1">
+                  ${['Up to 100 members', 'WhatsApp reminders & receipts', 'Check-in Desk kiosk', 'Member App'].map((x) => `<li class="flex gap-2 items-center"><span class="text-[#FF6B00]">${ic('check', 'w-4 h-4')}</span>${x}</li>`).join('')}
+                </ul>
+                <button onclick="goAuth('signup','owner','basic')" class="btn-secondary w-full mt-8 py-3">Start 14-Day Free Trial</button>
+              </div>
+              <div class="relative rounded-2xl p-7 flex flex-col bg-gradient-to-b from-[#171e0a] to-[#121212] border-2 border-[#FF6B00] shadow-lime">
+                <span class="absolute -top-3.5 right-6 px-3.5 py-1 rounded-full bg-[#FF6B00] text-[#0A0A0A] text-xs font-extrabold uppercase">Most Popular</span>
+                <div class="text-sm font-bold uppercase text-[#FF6B00]">Pro</div>
+                <div class="mt-2 flex items-baseline gap-1"><span class="text-5xl font-display font-bold">₹999</span><span class="text-white/55 text-sm">/month</span></div>
+                <ul class="mt-6 space-y-3 text-sm text-white/90 flex-1">
+                  ${['Unlimited members', 'Trainers & 6-day workout plans', 'Income & payment mode reports', 'Everything in Basic'].map((x) => `<li class="flex gap-2 items-center"><span class="text-[#FF6B00]">${ic('check', 'w-4 h-4')}</span>${x}</li>`).join('')}
+                </ul>
+                <button onclick="goAuth('signup','owner','pro')" class="btn-primary w-full mt-8 py-3">Start 14-Day Pro Trial ${ic('arrowRight', 'w-4 h-4')}</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="py-20 px-4 sm:px-6 border-t border-white/[0.06] bg-[#0D0D0D]">
+            <div class="max-w-7xl mx-auto">
+              <h2 class="text-3xl sm:text-4xl font-display font-bold text-center mb-12">Trusted by Indian gym owners</h2>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                ${[
+                  ['Rajesh Sharma', 'Iron Pulse Fitness, Jaipur', 'One tap on WhatsApp reminds everyone and my monthly renewals jumped by 35%!'],
+                  ['Preeti Deshmukh', 'Elevate Studio, Pune', 'The check-in kiosk stopped awkward fee reminders at reception. Members love their portal.'],
+                  ['Arjun Malhotra', 'BeastMode Arena, Chandigarh', 'Looks and feels like a ₹50,000 custom app for just ₹999/month.'],
+                ].map(([n, g, q]) => `
+                  <div class="glass-card p-6 flex flex-col">
+                    <div class="flex gap-1 text-[#FF6B00] mb-3">${Array(5).fill(ic('star', 'w-4 h-4')).join('')}</div>
+                    <p class="text-sm text-white/75 flex-1">"${q}"</p>
+                    <div class="mt-4 pt-4 border-t border-white/[0.07]"><div class="font-bold text-sm">${n}</div><div class="text-xs text-[#FF6B00]/80">${g}</div></div>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </section>
+
+          <section id="faq" class="py-20 px-4 sm:px-6 max-w-3xl mx-auto">
+            <h2 class="text-3xl font-display font-bold text-center mb-10">FAQ</h2>
+            <div class="space-y-3">
+              ${faqs.map(([q, a], i) => `
+                <div class="rounded-2xl border border-white/[0.08] bg-[#131313] overflow-hidden">
+                  <button onclick="state.openFaq=state.openFaq===${i}?-1:${i};render()" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left font-semibold text-sm sm:text-base">
+                    <span>${q}</span><span class="text-[#FF6B00] transition-transform ${state.openFaq === i ? 'rotate-180' : ''}">${ic('chevronDown', 'w-5 h-5')}</span>
+                  </button>
+                  ${state.openFaq === i ? `<div class="px-5 pb-4 text-sm text-white/60 leading-relaxed">${a}</div>` : ''}
+                </div>`).join('')}
+            </div>
+          </section>
+
+          <footer class="border-t border-white/[0.06] bg-[#070707] py-10 px-4 sm:px-6">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+              ${logoHtml('Made for Indian Gym Owners')}
+              <div class="text-xs text-white/40">© ${new Date().getFullYear()} Sunny Fit Desk. All rights reserved.</div>
+            </div>
+          </footer>
+        </div>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW: DATABASE SETUP SCREEN
+    // -------------------------------------------------------------------------
+    function renderSetup() {
+      return `
+        <div class="min-h-screen bg-[#0A0A0A] lime-grid radial-glow px-4 py-8">
+          <div class="max-w-4xl mx-auto">
+            <div class="flex items-center justify-between mb-8">
+              ${logoHtml('Database Setup')}
+              <button onclick="state.view='landing';render()" class="btn-secondary text-sm py-2 px-3.5">${ic('arrowLeft', 'w-4 h-4')} Preview Site</button>
+            </div>
+            <div class="glass-card p-6 sm:p-8 anim-up">
+              <div class="flex items-center gap-4 mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-[#FF6B00]/15 border border-[#FF6B00]/35 text-[#FF6B00] flex items-center justify-center shrink-0">${ic('db', 'w-7 h-7')}</div>
+                <div>
+                  <h1 class="text-2xl sm:text-3xl font-display font-bold">Connect your database</h1>
+                  <p class="text-sm text-white/60 mt-1">${esc(state.dbError || 'Run this SQL once in your Supabase SQL Editor.')}</p>
+                </div>
+              </div>
+              <div class="mb-5 p-4 rounded-xl bg-[#0D0D0D] border border-[#FF6B00]/25">
+                <div class="text-xs font-bold uppercase tracking-wider text-[#FF6B00] mb-1.5">Step 0 — Edit top of GymDesk.html</div>
+                <pre class="text-xs font-mono text-white/85 overflow-x-auto">const SUPABASE_URL = "https://your-project.supabase.co";\nconst SUPABASE_ANON_KEY = "your-anon-or-publishable-key";</pre>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5 text-xs">
+                <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08]"><div class="w-6 h-6 rounded-full bg-[#FF6B00] text-[#0A0A0A] font-extrabold flex items-center justify-center mb-2">1</div><div class="font-bold text-sm">Open Supabase SQL Editor</div><p class="text-white/55 mt-1">Dashboard → SQL Editor → New Query</p></div>
+                <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08]"><div class="w-6 h-6 rounded-full bg-[#FF6B00] text-[#0A0A0A] font-extrabold flex items-center justify-center mb-2">2</div><div class="font-bold text-sm">Paste &amp; Run</div><p class="text-white/55 mt-1">Copy the SQL below, paste, and hit Run.</p></div>
+                <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08]"><div class="w-6 h-6 rounded-full bg-[#FF6B00] text-[#0A0A0A] font-extrabold flex items-center justify-center mb-2">3</div><div class="font-bold text-sm">Turn Email Confirm OFF</div><p class="text-white/55 mt-1">Authentication → Providers → Email → OFF</p></div>
+              </div>
+              <div class="rounded-xl border border-white/[0.12] bg-[#080808] overflow-hidden mb-5">
+                <div class="flex items-center justify-between px-4 py-2.5 bg-white/[0.04] border-b border-white/[0.08]">
+                  <span class="text-xs font-mono text-white/60">supabase-setup.sql</span>
+                  <button onclick="copySetupSQL()" class="btn-primary text-xs py-1.5 px-3">${ic('copy', 'w-3.5 h-3.5')} Copy SQL</button>
+                </div>
+                <pre class="p-4 text-[11px] font-mono text-orange-100/80 overflow-auto max-h-72 whitespace-pre">${esc(SETUP_SQL)}</pre>
+              </div>
+              <div class="flex flex-wrap gap-3 justify-end">
+                <button onclick="copySetupSQL()" class="btn-secondary">${ic('copy', 'w-4 h-4')} Copy SQL</button>
+                <button onclick="recheckDB()" class="btn-primary">${ic('refresh', 'w-4 h-4')} I've run it — Check again</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function copySetupSQL() {
+      try { await navigator.clipboard.writeText(SETUP_SQL); toast('SQL copied! Paste in Supabase SQL Editor and click Run.', 'success'); }
+      catch { toast('Select the SQL text and press Ctrl+C', 'info'); }
+    }
+    async function recheckDB() {
+      const ok = await checkDB();
+      if (ok) { toast('Database connected!', 'success'); state.view = 'landing'; }
+      else toast('Not connected yet: ' + state.dbError, 'error');
+      render();
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW: AUTH (LOGIN / SIGN UP)
+    // -------------------------------------------------------------------------
+    function goAuth(mode, tab = 'owner', plan = 'pro') {
+      if (!isConfigured() || state.dbStatus !== 'ok') {
+        if (!isConfigured()) {
+          state.view = 'setup'; render(); return;
+        }
+      }
+      state.authMode = mode; state.authTab = tab; state.signupPlan = plan; state.view = 'auth'; render();
+    }
+
+    function renderAuth() {
+      const isLogin = state.authMode === 'login';
+      return `
+        <div class="min-h-screen bg-[#0A0A0A] lime-grid radial-glow flex flex-col px-4 py-6">
+          <div class="max-w-5xl w-full mx-auto flex items-center justify-between mb-6">
+            <button onclick="state.view='landing';render()" class="btn-secondary text-xs py-2 px-3.5">${ic('arrowLeft', 'w-4 h-4')} Back</button>
+            ${logoHtml()}
+          </div>
+          <div class="flex-1 flex items-center justify-center">
+            <div class="w-full ${isLogin ? 'max-w-md' : 'max-w-xl'} glass-card p-6 sm:p-8 anim-up">
+              ${isLogin ? `
+                <div class="text-center mb-6"><h1 class="text-2xl sm:text-3xl font-display font-bold">Welcome to Sunny Fit Desk</h1><p class="text-sm text-white/55 mt-1">Sign in as a gym owner or member</p></div>
+                <div class="grid grid-cols-2 p-1 rounded-xl bg-[#0B0B0B] border border-white/[0.08] mb-6">
+                  <button onclick="state.authTab='owner';render()" class="py-2.5 rounded-lg text-sm font-bold ${state.authTab === 'owner' ? 'bg-[#FF6B00] text-[#0A0A0A]' : 'text-white/60'}">Gym Owner</button>
+                  <button onclick="state.authTab='member';render()" class="py-2.5 rounded-lg text-sm font-bold ${state.authTab === 'member' ? 'bg-[#FF6B00] text-[#0A0A0A]' : 'text-white/60'}">Member</button>
+                </div>
+                ${state.authTab === 'owner' ? `
+                  <form onsubmit="handleOwnerLogin(event)" class="space-y-4">
+                    <div><label class="label-dark">Email</label><input id="l-email" type="email" required placeholder="you@gym.in" class="input-dark" /></div>
+                    <div><label class="label-dark">Password</label><input id="l-pass" type="password" required placeholder="••••••••" class="input-dark" /></div>
+                    <button type="submit" class="btn-primary w-full py-3">Login to Dashboard</button>
+                    <p class="text-center text-sm text-white/55 pt-1">New? <button type="button" onclick="state.authMode='signup';render()" class="text-[#FF6B00] font-bold hover:underline">Start 14-Day Free Trial</button></p>
+                  </form>
+                ` : `
+                  <form onsubmit="handleMemberLogin(event)" class="space-y-4">
+                    <div class="p-3 rounded-xl bg-[#FF6B00]/10 border border-[#FF6B00]/20 text-xs text-white/75">No password needed! Enter your 6-character Gym Code &amp; registered mobile number.</div>
+                    <div><label class="label-dark">Gym Code</label><input id="m-code" type="text" required maxlength="8" placeholder="AB12CD" class="input-dark font-mono uppercase tracking-widest" /></div>
+                    <div><label class="label-dark">Mobile Number (+91)</label><input id="m-phone" type="tel" required maxlength="10" placeholder="9876543210" class="input-dark font-mono" /></div>
+                    <button type="submit" class="btn-primary w-full py-3">Open Member App</button>
+                  </form>
+                `}
+              ` : `
+                <div class="text-center mb-6">
+                  <span class="badge bg-[#FF6B00]/15 text-[#FF6B00] border border-[#FF6B00]/30 mb-2">14-Day Free Trial</span>
+                  <h1 class="text-2xl sm:text-3xl font-display font-bold">Launch Your Gym</h1>
+                </div>
+                <form onsubmit="handleOwnerSignup(event)" class="space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div><label class="label-dark">Owner Name</label><input id="s-owner" required placeholder="Rajesh Sharma" class="input-dark" /></div>
+                    <div><label class="label-dark">Gym Name</label><input id="s-gym" required placeholder="Iron Pulse Fitness" class="input-dark" /></div>
+                    <div><label class="label-dark">City</label><input id="s-city" required placeholder="Jaipur" class="input-dark" /></div>
+                    <div><label class="label-dark">Phone (+91)</label><input id="s-phone" required maxlength="10" placeholder="9876543210" class="input-dark font-mono" /></div>
+                    <div><label class="label-dark">Email</label><input id="s-email" type="email" required placeholder="owner@gym.in" class="input-dark" /></div>
+                    <div><label class="label-dark">Password</label><input id="s-pass" type="password" required minlength="6" placeholder="Min 6 chars" class="input-dark" /></div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    ${[['basic', 'Basic', '₹499/mo', 'Up to 100 members'], ['pro', 'Pro', '₹999/mo', 'Unlimited + Reports']].map(([id, n, p, s]) => `
+                      <button type="button" onclick="state.signupPlan='${id}';render()" class="p-3 rounded-xl border text-left ${state.signupPlan === id ? 'bg-[#FF6B00]/15 border-[#FF6B00]' : 'bg-[#0E0E0E] border-white/10'}">
+                        <div class="font-bold text-sm">${n}</div><div class="text-[#FF6B00] font-display font-bold">${p}</div><div class="text-[11px] text-white/50">${s}</div>
+                      </button>`).join('')}
+                  </div>
+                  <button type="submit" class="btn-primary w-full py-3.5">Create Gym &amp; Start Free Trial</button>
+                  <p class="text-center text-sm text-white/55">Already registered? <button type="button" onclick="state.authMode='login';render()" class="text-[#FF6B00] font-bold hover:underline">Login</button></p>
+                </form>
+              `}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function handleOwnerLogin(e) {
+      e.preventDefault();
+      if (!sb) { state.view = 'setup'; return render(); }
+      const email = document.getElementById('l-email').value.trim().toLowerCase();
+      const password = document.getElementById('l-pass').value;
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        state.sessionUser = data.user;
+        toast('Welcome back!', 'success');
+        if (email === SUPER_ADMIN_EMAIL) { await loadAdminData(); state.view = 'admin'; }
+        else { await loadOwnerData(data.user.id); state.ownerPage = 'dashboard'; state.view = 'owner'; }
+        render();
+      } catch (err) { toast(err.message || 'Login failed', 'error'); }
+    }
+
+    async function handleOwnerSignup(e) {
+      e.preventDefault();
+      if (!sb) { state.view = 'setup'; return render(); }
+      const owner_name = document.getElementById('s-owner').value.trim();
+      const gym_name = document.getElementById('s-gym').value.trim();
+      const city = document.getElementById('s-city').value.trim();
+      const phone = cleanPhone(document.getElementById('s-phone').value);
+      const email = document.getElementById('s-email').value.trim().toLowerCase();
+      const password = document.getElementById('s-pass').value;
+      if (phone.length !== 10) return toast('Enter a valid 10-digit phone number.', 'error');
+      try {
+        const { data: aData, error: aErr } = await sb.auth.signUp({ email, password });
+        if (aErr) throw aErr;
+        if (!aData.session) {
+          toast('Turn OFF "Confirm email" in Supabase Auth settings, then login.', 'error');
+          state.authMode = 'login'; return render();
+        }
+        const trialEnd = new Date(); trialEnd.setDate(trialEnd.getDate() + 14);
+        const gymCode = genGymCode();
+        const { data: gRow, error: gErr } = await sb.from('gyms').insert({
+          owner_id: aData.user.id, owner_name, gym_name, city, phone, email,
+          plan: state.signupPlan, status: 'trial', trial_ends_at: trialEnd.toISOString(),
+          gym_code: gymCode, plan_prices: DEFAULT_PRICES,
+        }).select('*').single();
+        if (gErr) throw gErr;
+        await ensureWorkouts(gRow.id);
+        state.sessionUser = aData.user;
+        await loadOwnerData(aData.user.id);
+        toast(`Gym created! Code: ${gymCode}`, 'success');
+        state.ownerPage = 'dashboard'; state.view = 'owner'; render();
+      } catch (err) { toast(err.message || 'Sign-up failed', 'error'); }
+    }
+
+    async function handleMemberLogin(e) {
+      e.preventDefault();
+      if (!sb) { state.view = 'setup'; return render(); }
+      const code = document.getElementById('m-code').value.trim().toUpperCase();
+      const phone = cleanPhone(document.getElementById('m-phone').value);
+      if (phone.length !== 10) return toast('Enter a valid 10-digit mobile number.', 'error');
+      try {
+        const { data, error } = await sb.rpc('member_portal', { p_gym_code: code, p_phone: phone });
+        if (error) throw error;
+        if (!data) return toast('No member found with this Gym Code & phone.', 'error');
+        state.memberPortal = data;
+        localStorage.setItem('gymdesk_member_portal_session', JSON.stringify(data));
+        state.view = 'member'; toast(`Welcome, ${data.member.name}!`, 'success'); render();
+      } catch (err) { toast(err.message || 'Login failed', 'error'); }
+    }
+
+    async function doLogout() {
+      if (sb) await sb.auth.signOut();
+      state.sessionUser = null; state.gym = null; state.view = 'landing'; state.drawerOpen = false;
+      toast('Logged out', 'info'); render();
+    }
+
+    // -------------------------------------------------------------------------
+    // OWNER PANEL
+    // -------------------------------------------------------------------------
+    function renderOwner() {
+      const g = state.gym;
+      if (!g) {
+        return `<div class="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4"><div class="glass-card p-8 text-center max-w-md"><h2 class="text-xl font-bold mb-2">No gym profile found</h2><p class="text-sm text-white/60 mb-5">Please logout and sign up again to create your gym.</p><button onclick="doLogout()" class="btn-primary">Logout</button></div></div>`;
+      }
+      if (state.ownerPage === 'checkin') return renderCheckIn();
+
+      const dueCount = state.members.filter((m) => daysUntil(m.expiry_date) <= 3).length;
+      const nav = [
+        ['dashboard', 'Dashboard', 'home'],
+        ['members', 'Members', 'users'],
+        ['fees', 'Fees', 'rupee'],
+        ['checkin', 'Check-in Desk', 'scan'],
+        ['trainers', 'Trainers', 'trainer'],
+        ['workouts', 'Workout Plans', 'list'],
+        ['reports', 'Reports', 'chart'],
+        ['subscription', 'Subscription', 'card'],
+        ['settings', 'Settings', 'settings'],
+      ];
+      let pageBody = '';
+      if (state.ownerPage === 'dashboard') pageBody = renderOwnerDashboard();
+      else if (state.ownerPage === 'members') pageBody = renderOwnerMembers();
+      else if (state.ownerPage === 'fees') pageBody = renderOwnerFees();
+      else if (state.ownerPage === 'trainers') pageBody = renderOwnerTrainers();
+      else if (state.ownerPage === 'workouts') pageBody = renderOwnerWorkouts();
+      else if (state.ownerPage === 'reports') pageBody = renderOwnerReports();
+      else if (state.ownerPage === 'subscription') pageBody = renderOwnerSubscription();
+      else if (state.ownerPage === 'settings') pageBody = renderOwnerSettings();
+
+      return `
+        <div class="min-h-screen bg-[#0A0A0A] text-white flex">
+          <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-white/[0.08] bg-[#0D0D0D] z-30 no-print">
+            <div class="p-5 border-b border-white/[0.07]">
+              <div class="flex items-center gap-3">
+                ${g.logo_url ? `<img src="${esc(g.logo_url)}" class="w-10 h-10 rounded-xl object-cover border border-white/15" />` : `<div class="w-10 h-10 rounded-xl bg-[#FF6B00] text-[#0A0A0A] flex items-center justify-center shrink-0">${ic('dumbbell', 'w-5 h-5')}</div>`}
+                <div class="min-w-0">
+                  <div class="font-display font-bold text-sm truncate">${esc(g.gym_name)}</div>
+                  <button onclick="copyGymCode()" class="text-[10px] font-mono font-bold text-[#FF6B00] flex items-center gap-1">${esc(g.gym_code)} ${ic('copy', 'w-3 h-3')}</button>
+                </div>
+              </div>
+              <div class="mt-3 flex items-center justify-between text-[11px]">${gymBadge(g.status)}<span class="uppercase text-white/45 font-bold">${esc(g.plan)}</span></div>
+            </div>
+            <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+              ${nav.map(([id, label, icon]) => `
+                <button onclick="state.ownerPage='${id}';render()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold ${state.ownerPage === id ? 'bg-[#FF6B00] text-[#0A0A0A]' : 'text-white/65 hover:text-white hover:bg-white/[0.06]'}">
+                  <span class="flex items-center gap-3">${ic(icon, 'w-4 h-4')}${label}</span>
+                  ${id === 'fees' && dueCount > 0 ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${state.ownerPage === id ? 'bg-[#0A0A0A] text-[#FF6B00]' : 'bg-amber-500/20 text-amber-300'}">${dueCount}</span>` : ''}
+                </button>`).join('')}
+            </nav>
+            <div class="p-3 border-t border-white/[0.07]">
+              <button onclick="doLogout()" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-white/55 hover:text-red-400 hover:bg-red-500/10">${ic('logout', 'w-4 h-4')} Logout</button>
+            </div>
+          </aside>
+
+          <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+            <header class="lg:hidden sticky top-0 z-30 h-16 px-4 bg-[#0D0D0D]/90 backdrop-blur-xl border-b border-white/[0.08] flex items-center justify-between no-print">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${g.logo_url ? `<img src="${esc(g.logo_url)}" class="w-9 h-9 rounded-lg object-cover" />` : `<div class="w-9 h-9 rounded-lg bg-[#FF6B00] text-[#0A0A0A] flex items-center justify-center">${ic('dumbbell', 'w-4 h-4')}</div>`}
+                <div class="min-w-0"><div class="font-display font-bold text-sm truncate">${esc(g.gym_name)}</div><div class="text-[10px] font-mono text-[#FF6B00]">Code: ${esc(g.gym_code)}</div></div>
+              </div>
+              <button onclick="state.drawerOpen=true;render()" class="p-2 rounded-lg bg-white/[0.07]">${ic('menu', 'w-5 h-5')}</button>
+            </header>
+            <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10 max-w-7xl w-full mx-auto anim-fade">${pageBody}</main>
+          </div>
+
+          <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0D0D0D]/95 border-t border-white/[0.08] grid grid-cols-5 px-2 py-2 no-print">
+            ${[['dashboard', 'Home', 'home'], ['members', 'Members', 'users'], ['checkin', 'Check-in', 'scan'], ['fees', 'Fees', 'rupee']].map(([id, l, icon]) => `
+              <button onclick="state.ownerPage='${id}';render()" class="flex flex-col items-center gap-1 py-1 text-[10px] font-semibold ${state.ownerPage === id ? 'text-[#FF6B00]' : 'text-white/50'}">${ic(icon, 'w-5 h-5')}${l}</button>`).join('')}
+            <button onclick="state.drawerOpen=true;render()" class="flex flex-col items-center gap-1 py-1 text-[10px] font-semibold text-white/50">${ic('menu', 'w-5 h-5')}More</button>
+          </nav>
+
+          ${state.drawerOpen ? `
+            <div class="lg:hidden fixed inset-0 z-50 flex justify-end no-print">
+              <div class="fixed inset-0 bg-black/70" onclick="state.drawerOpen=false;render()"></div>
+              <div class="relative w-72 h-full bg-[#111] border-l border-white/10 p-3 flex flex-col">
+                <div class="flex justify-between items-center p-2 mb-2 border-b border-white/[0.08]"><span class="font-bold">${esc(g.gym_name)}</span><button onclick="state.drawerOpen=false;render()">${ic('x', 'w-5 h-5')}</button></div>
+                <div class="flex-1 overflow-y-auto space-y-1">
+                  ${nav.map(([id, label, icon]) => `<button onclick="state.ownerPage='${id}';state.drawerOpen=false;render()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold ${state.ownerPage === id ? 'bg-[#FF6B00] text-[#0A0A0A]' : 'text-white/75'}">${ic(icon, 'w-4 h-4')}${label}</button>`).join('')}
+                </div>
+                <button onclick="doLogout()" class="btn-danger w-full mt-2">${ic('logout', 'w-4 h-4')} Logout</button>
+              </div>
+            </div>` : ''}
+        </div>`;
+    }
+
+    function copyGymCode() {
+      navigator.clipboard?.writeText(state.gym.gym_code);
+      toast(`Gym Code ${state.gym.gym_code} copied!`, 'success');
+    }
+
+    function renderOwnerDashboard() {
+      const g = state.gym;
+      const now = new Date();
+      let active = 0, dueToday = 0, expired = 0;
+      state.members.forEach((m) => {
+        const d = daysUntil(m.expiry_date);
+        if (d < 0) expired++; else { active++; if (d === 0) dueToday++; }
+      });
+      const monthIncome = state.payments.filter((p) => { const d = new Date(p.paid_at); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }).reduce((s, p) => s + Number(p.amount || 0), 0);
+      const months = last6Months().map((mo) => ({
+        label: mo.label,
+        value: state.payments.filter((p) => {
+          const d = new Date(p.paid_at);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === mo.key;
+        }).reduce((s, p) => s + Number(p.amount || 0), 0),
+      }));
+      const exp7 = state.members.filter((m) => { const d = daysUntil(m.expiry_date); return d >= 0 && d <= 7; }).sort((a, b) => daysUntil(a.expiry_date) - daysUntil(b.expiry_date)).slice(0, 6);
+      const mMap = Object.fromEntries(state.members.map((m) => [m.id, m]));
+      const recentCI = state.attendance.slice(0, 6);
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div><h1 class="text-2xl sm:text-3xl font-display font-bold">${esc(g.gym_name)}</h1><p class="text-xs text-white/50 mt-1">Welcome, ${esc(g.owner_name)} • Code: <span class="text-[#FF6B00] font-mono font-bold">${esc(g.gym_code)}</span></p></div>
+            <div class="flex gap-2.5 flex-wrap">
+              <button onclick="state.ownerPage='checkin';render()" class="btn-secondary text-sm py-2">${ic('scan', 'w-4 h-4')} Check-in Desk</button>
+              <button onclick="openMemberForm()" class="btn-primary text-sm py-2">${ic('plus', 'w-4 h-4')} Add Member</button>
+            </div>
+          </div>
+
+          ${state.members.length === 0 ? `
+            <div class="glass-card p-5 border-[#FF6B00]/30 bg-gradient-to-r from-[#211207] to-[#121212] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div><div class="font-bold text-base">Your gym is ready!</div><p class="text-sm text-white/60">Load 15 realistic Indian demo members, 2 trainers &amp; 6 months of payments to explore.</p></div>
+              <button onclick="loadDemoData()" class="btn-primary text-sm shrink-0">${ic('sparkles', 'w-4 h-4')} Load Demo Data</button>
+            </div>` : ''}
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-card p-5"><div class="text-xs text-white/55 mb-2 flex justify-between">Active Members ${ic('users', 'w-4 h-4 text-[#FF6B00]')}</div><div class="text-3xl font-display font-bold">${active}</div></div>
+            <div class="glass-card p-5"><div class="text-xs text-white/55 mb-2 flex justify-between">Fees Due Today ${ic('clock', 'w-4 h-4 text-amber-400')}</div><div class="text-3xl font-display font-bold text-amber-300">${dueToday}</div></div>
+            <div class="glass-card p-5"><div class="text-xs text-white/55 mb-2 flex justify-between">Expired ${ic('alert', 'w-4 h-4 text-red-400')}</div><div class="text-3xl font-display font-bold text-red-400">${expired}</div></div>
+            <div class="glass-card p-5 border-[#FF6B00]/30"><div class="text-xs text-white/65 mb-2 flex justify-between">This Month ${ic('rupee', 'w-4 h-4 text-[#FF6B00]')}</div><div class="text-3xl font-display font-bold text-[#FF6B00]">${fmtINR(monthIncome)}</div></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 glass-card p-5">
+              <div class="flex justify-between items-center mb-2"><h2 class="font-bold">Income — Last 6 Months</h2><button onclick="state.ownerPage='reports';render()" class="text-xs text-[#FF6B00] font-semibold">Full Reports →</button></div>
+              ${barChartSvg(months)}
+            </div>
+            <div class="glass-card p-5">
+              <h2 class="font-bold mb-3">Expiring in 7 Days (${exp7.length})</h2>
+              ${exp7.length === 0 ? '<p class="text-xs text-white/45 py-8 text-center">No plans expiring soon.</p>' : `<div class="space-y-2">${exp7.map((m) => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/[0.03]">
+                  <div class="min-w-0"><div class="text-sm font-semibold truncate">${esc(m.name)}</div><div class="text-[11px] text-white/45">${fmtDate(m.expiry_date)} • ${fmtINR(m.fee)}</div></div>
+                  <button onclick="openMemberWA('${m.id}')" class="p-2 rounded-lg bg-emerald-500/15 text-emerald-400">${ic('whatsapp', 'w-4 h-4')}</button>
+                </div>`).join('')}</div>`}
+            </div>
+          </div>
+
+          <div class="glass-card p-5">
+            <h2 class="font-bold mb-3">Recent Check-ins</h2>
+            ${recentCI.length === 0 ? '<p class="text-xs text-white/45 py-4">No check-ins recorded yet.</p>' : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${recentCI.map((ci) => {
+              const m = mMap[ci.member_id]; const st = m ? memberStatus(m.expiry_date) : null;
+              return `<div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-white/[0.03]">
+                <div class="flex items-center gap-2.5 min-w-0">${avatarHtml(m?.name || 'M', m?.photo_url, 'w-9 h-9 text-xs')}<div class="min-w-0"><div class="text-sm font-semibold truncate">${esc(m?.name || 'Member')}</div><div class="text-[11px] text-white/45">${fmtDateTime(ci.checked_in_at)}</div></div></div>
+                ${st ? `<span class="badge text-[10px] ${st.cls}">${esc(st.label)}</span>` : ''}
+              </div>`;
+            }).join('')}</div>`}
+          </div>
+        </div>`;
+    }
+
+    function renderOwnerMembers() {
+      const q = state.memberSearch.toLowerCase();
+      const filtered = state.members.filter((m) => {
+        if (state.memberFilter !== 'all' && memberStatus(m.expiry_date).key !== state.memberFilter) return false;
+        return !q || m.name.toLowerCase().includes(q) || m.phone.includes(q) || m.plan.toLowerCase().includes(q);
+      });
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><h1 class="text-2xl sm:text-3xl font-display font-bold">Members (${state.members.length})</h1><p class="text-xs text-white/50">Manage plans, photos, trainers &amp; renewals</p></div>
+            <button onclick="openMemberForm()" class="btn-primary text-sm">${ic('plus', 'w-4 h-4')} Add Member</button>
+          </div>
+          <div class="flex flex-col md:flex-row gap-3">
+            <input type="text" value="${esc(state.memberSearch)}" oninput="state.memberSearch=this.value;render()" placeholder="Search name, phone, plan..." class="input-dark flex-1" />
+            <div class="flex gap-2 overflow-x-auto">
+              ${[['all', 'All'], ['active', 'Active'], ['due_soon', 'Due Soon'], ['expired', 'Expired']].map(([k, l]) => `
+                <button onclick="state.memberFilter='${k}';render()" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border ${state.memberFilter === k ? 'bg-[#FF6B00] text-[#0A0A0A] border-[#FF6B00]' : 'bg-[#141414] text-white/65 border-white/10'}">${l}</button>`).join('')}
+            </div>
+          </div>
+          ${filtered.length === 0 ? '<div class="glass-card p-10 text-center text-sm text-white/50">No members found.</div>' : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${filtered.map((m) => {
+                const st = memberStatus(m.expiry_date);
+                return `<div onclick="openMemberProfile('${m.id}')" class="glass-card glass-card-hover p-4 cursor-pointer flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    ${avatarHtml(m.name, m.photo_url, 'w-12 h-12 text-base')}
+                    <div class="min-w-0">
+                      <div class="font-bold text-white truncate">${esc(m.name)} ${m.is_demo ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-white/45 uppercase ml-1">Demo</span>' : ''}</div>
+                      <div class="text-xs text-white/50 font-mono">${fmtPhone(m.phone)}</div>
+                      <div class="text-xs text-white/60 mt-0.5">${esc(m.plan)} • <span class="text-[#FF6B00] font-bold">${fmtINR(m.fee)}</span> • Exp ${fmtDate(m.expiry_date)}</div>
+                    </div>
+                  </div>
+                  <span class="badge text-[10px] ${st.cls}">${esc(st.label)}</span>
+                </div>`;
+              }).join('')}
+            </div>`}
+        </div>`;
+    }
+
+    function openMemberForm(editId = null) {
+      const m = editId ? state.members.find((x) => x.id === editId) : null;
+      const g = state.gym;
+      const curPlan = m ? m.plan : '1 Month';
+      openModal(m ? `Edit ${m.name}` : 'Add New Member', 'Expiry date calculates automatically', `
+        <form onsubmit="saveMember(event, ${m ? `'${m.id}'` : 'null'})" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="label-dark">Name *</label><input id="mf-name" required value="${esc(m?.name || '')}" class="input-dark" /></div>
+            <div><label class="label-dark">Phone (+91) *</label><input id="mf-phone" required maxlength="10" value="${esc(cleanPhone(m?.phone || ''))}" class="input-dark font-mono" /></div>
+            <div><label class="label-dark">Gender</label><select id="mf-gender" class="input-dark"><option ${m?.gender === 'Male' ? 'selected' : ''}>Male</option><option ${m?.gender === 'Female' ? 'selected' : ''}>Female</option><option ${m?.gender === 'Other' ? 'selected' : ''}>Other</option></select></div>
+            <div><label class="label-dark">Age</label><input id="mf-age" type="number" min="10" max="100" value="${esc(m?.age || 25)}" class="input-dark" /></div>
+            <div><label class="label-dark">Plan</label><select id="mf-plan" onchange="updatePlanFee('mf-fee', this.value)" class="input-dark">${PLAN_NAMES.map((p) => `<option value="${p}" ${curPlan === p ? 'selected' : ''}>${p} (${fmtINR(getPlanPrice(g.plan_prices, p))})</option>`).join('')}</select></div>
+            <div><label class="label-dark">Fee (₹)</label><input id="mf-fee" type="number" value="${esc(m ? m.fee : getPlanPrice(g.plan_prices, curPlan))}" class="input-dark text-[#FF6B00] font-bold" /></div>
+            <div><label class="label-dark">Start Date</label><input id="mf-start" type="date" value="${esc(m?.start_date || todayISO())}" class="input-dark" /></div>
+            <div><label class="label-dark">Photo (optional)</label><input id="mf-photo" type="file" accept="image/*" class="input-dark text-xs py-2" /></div>
+            <div><label class="label-dark">Trainer</label><select id="mf-trainer" class="input-dark"><option value="">None</option>${state.trainers.map((t) => `<option value="${t.id}" ${m?.trainer_id === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>
+            <div><label class="label-dark">Workout Plan</label><select id="mf-workout" class="input-dark"><option value="">None</option>${state.workouts.map((w) => `<option value="${w.id}" ${m?.workout_plan_id === w.id ? 'selected' : ''}>${esc(w.name)}</option>`).join('')}</select></div>
+          </div>
+          ${!m ? `
+            <div class="p-3.5 rounded-xl bg-white/[0.04] border border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-sm">
+              <label class="flex items-center gap-2 font-semibold"><input id="mf-paid" type="checkbox" checked class="accent-[#FF6B00] w-4 h-4" /> Fee Paid Now?</label>
+              <select id="mf-mode" class="input-dark w-32 py-1.5 text-xs"><option>UPI</option><option>Cash</option><option>Card</option></select>
+            </div>` : ''}
+          <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="btn-secondary text-sm">Cancel</button><button type="submit" class="btn-primary text-sm">Save Member</button></div>
+        </form>`, 'max-w-2xl');
+    }
+
+    async function saveMember(e, editId) {
+      e.preventDefault();
+      try {
+        const g = state.gym;
+        const name = document.getElementById('mf-name').value.trim();
+        const phone = cleanPhone(document.getElementById('mf-phone').value);
+        if (phone.length !== 10) return toast('Enter a valid 10-digit phone number.', 'error');
+        const plan = document.getElementById('mf-plan').value;
+        const fee = Number(document.getElementById('mf-fee').value) || 0;
+        const start_date = document.getElementById('mf-start').value;
+        const expiry_date = calcExpiry(start_date, plan);
+        const fileEl = document.getElementById('mf-photo');
+        let photo_url = editId ? (state.members.find((x) => x.id === editId)?.photo_url || null) : null;
+        if (fileEl?.files?.[0]) photo_url = await uploadMedia(fileEl.files[0], `${g.id}/members`);
+        const payload = {
+          gym_id: g.id, name, phone,
+          gender: document.getElementById('mf-gender').value,
+          age: Number(document.getElementById('mf-age').value) || 25,
+          plan, fee, start_date, expiry_date,
+          trainer_id: document.getElementById('mf-trainer').value || null,
+          workout_plan_id: document.getElementById('mf-workout').value || null,
+          photo_url,
+        };
+        if (editId) {
+          const { error } = await sb.from('members').update(payload).eq('id', editId);
+          if (error) throw error;
+          toast('Member updated!', 'success');
+          closeModal();
+        } else {
+          const { data: ins, error } = await sb.from('members').insert({ ...payload, is_demo: false }).select('*').single();
+          if (error) throw error;
+          const paidNow = document.getElementById('mf-paid')?.checked;
+          if (paidNow && ins) {
+            const mode = document.getElementById('mf-mode')?.value || 'UPI';
+            const receipt_no = genReceiptNo();
+            const paid_at = new Date().toISOString();
+            await sb.from('payments').insert({ gym_id: g.id, member_id: ins.id, receipt_no, plan, amount: fee, mode, paid_at, valid_till: expiry_date, is_demo: false });
+            openReceiptModal({ receipt_no, gym_name: g.gym_name, gym_logo: g.logo_url, gym_phone: g.phone, gym_city: g.city, member_name: name, member_phone: phone, plan, amount: fee, mode, paid_at, valid_till: expiry_date });
+          } else closeModal();
+          toast(`${name} added!`, 'success');
+        }
+        await loadOwnerData(state.sessionUser.id); render();
+      } catch (err) { toast(err.message || 'Save failed', 'error'); }
+    }
+
+    function openMemberProfile(id) {
+      const m = state.members.find((x) => x.id === id); if (!m) return;
+      const g = state.gym;
+      const st = memberStatus(m.expiry_date);
+      const pays = state.payments.filter((p) => p.member_id === id);
+      const att = state.attendance.filter((a) => a.member_id === id).slice(0, 12);
+      openModal('Member Profile', '', `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-white/[0.03]">
+            <div class="flex items-center gap-3">${avatarHtml(m.name, m.photo_url, 'w-16 h-16 text-xl')}
+              <div><div class="font-bold text-lg">${esc(m.name)}</div><div class="text-xs text-white/55 font-mono">${fmtPhone(m.phone)} • ${esc(m.gender)}, ${m.age}y</div><div class="mt-1"><span class="badge text-[10px] ${st.cls}">${esc(st.label)}</span></div></div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openMemberWA('${m.id}')" class="btn-primary text-xs py-2 px-3">${ic('whatsapp', 'w-4 h-4')} Remind</button>
+              <button onclick="openMemberForm('${m.id}')" class="btn-secondary text-xs py-2 px-3">${ic('edit', 'w-4 h-4')} Edit</button>
+              <button onclick="deleteMember('${m.id}')" class="btn-danger text-xs py-2 px-3">${ic('trash', 'w-4 h-4')}</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div class="p-3 rounded-xl bg-white/[0.03]"><div class="text-white/45">Plan</div><div class="font-bold mt-0.5">${esc(m.plan)}</div></div>
+            <div class="p-3 rounded-xl bg-white/[0.03]"><div class="text-white/45">Fee</div><div class="font-bold text-[#FF6B00] mt-0.5">${fmtINR(m.fee)}</div></div>
+            <div class="p-3 rounded-xl bg-white/[0.03]"><div class="text-white/45">Start</div><div class="font-bold mt-0.5">${fmtDate(m.start_date)}</div></div>
+            <div class="p-3 rounded-xl bg-white/[0.03]"><div class="text-white/45">Expiry</div><div class="font-bold mt-0.5">${fmtDate(m.expiry_date)}</div></div>
+          </div>
+          <div><h4 class="font-bold text-sm mb-2">Payments (${pays.length})</h4>
+            ${pays.length === 0 ? '<p class="text-xs text-white/45">No payments yet.</p>' : `<div class="space-y-1.5 max-h-40 overflow-y-auto">${pays.map((p) => `<div class="p-2.5 rounded-lg bg-white/[0.03] flex justify-between text-xs"><span>${esc(p.plan)} • <strong class="text-[#FF6B00]">${fmtINR(p.amount)}</strong> (${esc(p.mode)})</span><span class="text-white/45">${fmtDate(p.paid_at)}</span></div>`).join('')}</div>`}
+          </div>
+          <div><h4 class="font-bold text-sm mb-2">Attendance (${att.length})</h4>
+            <div class="flex flex-wrap gap-1.5">${att.map((a) => `<span class="badge bg-[#FF6B00]/10 text-[#FF6B00] text-[10px]">${fmtDateTime(a.checked_in_at)}</span>`).join('') || '<span class="text-xs text-white/45">No check-ins yet.</span>'}</div>
+          </div>
+        </div>`, 'max-w-2xl');
+    }
+
+    async function deleteMember(id) {
+      if (!confirm('Delete this member and their history?')) return;
+      try {
+        const { error } = await sb.from('members').delete().eq('id', id);
+        if (error) throw error;
+        closeModal(); toast('Member deleted', 'success');
+        await loadOwnerData(state.sessionUser.id); render();
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    function renderOwnerFees() {
+      const g = state.gym;
+      const due = state.members.filter((m) => daysUntil(m.expiry_date) <= 3).sort((a, b) => daysUntil(a.expiry_date) - daysUntil(b.expiry_date));
+      const mMap = Object.fromEntries(state.members.map((m) => [m.id, m]));
+      return `
+        <div class="space-y-6">
+          <div><h1 class="text-2xl sm:text-3xl font-display font-bold">Fees &amp; Renewals</h1><p class="text-xs text-white/50">Expiring within 3 days or overdue</p></div>
+          ${due.length === 0 ? `<div class="glass-card p-10 text-center text-sm text-white/55"><div class="text-[#FF6B00] flex justify-center mb-2">${ic('checkCircle', 'w-10 h-10')}</div>All fees are up to date!</div>` : `
+            <div class="space-y-3">${due.map((m) => {
+              const d = daysUntil(m.expiry_date); const st = memberStatus(m.expiry_date);
+              return `<div class="glass-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">${avatarHtml(m.name, m.photo_url, 'w-12 h-12 text-base')}
+                  <div class="min-w-0"><div class="font-bold flex flex-wrap gap-2 items-center">${esc(m.name)} <span class="badge text-[10px] ${st.cls}">${esc(st.label)}</span></div>
+                    <div class="text-xs text-white/55 mt-0.5">${fmtPhone(m.phone)} • ${esc(m.plan)} • Exp ${fmtDate(m.expiry_date)} ${d < 0 ? `<span class="text-red-400 font-bold">• ${Math.abs(d)}d overdue</span>` : ''}</div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xl font-display font-bold text-[#FF6B00] mr-2">${fmtINR(m.fee)}</span>
+                  <button onclick="openMemberWA('${m.id}')" class="btn-secondary text-xs py-2 px-3 border-emerald-500/35 text-emerald-400">${ic('whatsapp', 'w-4 h-4')} Send WhatsApp Reminder</button>
+                  <button onclick="openMarkPaid('${m.id}')" class="btn-primary text-xs py-2 px-3.5">${ic('checkCircle', 'w-4 h-4')} Mark Paid</button>
+                </div>
+              </div>`;
+            }).join('')}</div>`}
+
+          <div class="glass-card p-5">
+            <h2 class="font-bold mb-3">Recent Payments</h2>
+            <div class="overflow-x-auto"><table class="w-full text-sm">
+              <thead class="text-xs uppercase text-white/45 border-b border-white/[0.08]"><tr><th class="text-left py-2 pr-3">Receipt</th><th class="text-left py-2 pr-3">Member</th><th class="text-left py-2 pr-3">Plan</th><th class="text-left py-2 pr-3">Mode</th><th class="text-left py-2 pr-3">Amount</th><th class="text-left py-2">Valid Till</th></tr></thead>
+              <tbody class="divide-y divide-white/[0.05]">
+                ${state.payments.slice(0, 12).map((p) => `<tr><td class="py-2.5 pr-3 font-mono text-xs text-white/60">${esc(p.receipt_no)}</td><td class="py-2.5 pr-3 font-semibold">${esc(mMap[p.member_id]?.name || 'Member')}</td><td class="py-2.5 pr-3 text-xs">${esc(p.plan)}</td><td class="py-2.5 pr-3 text-xs">${esc(p.mode)}</td><td class="py-2.5 pr-3 font-bold text-[#FF6B00]">${fmtINR(p.amount)}</td><td class="py-2.5 text-xs text-white/60">${fmtDate(p.valid_till)}</td></tr>`).join('') || '<tr><td colspan="6" class="py-6 text-center text-white/45 text-xs">No payments yet.</td></tr>'}
+              </tbody>
+            </table></div>
+          </div>
+        </div>`;
+    }
+
+    function openMarkPaid(memberId) {
+      const m = state.members.find((x) => x.id === memberId); if (!m) return;
+      const g = state.gym;
+      openModal(`Collect Fee — ${m.name}`, 'Extends expiry & generates receipt', `
+        <form onsubmit="confirmMarkPaid(event, '${m.id}')" class="space-y-4">
+          <div><label class="label-dark">Renewal Plan</label><select id="mp-plan" onchange="updatePlanFee('mp-amt', this.value)" class="input-dark">${PLAN_NAMES.map((p) => `<option value="${p}" ${m.plan === p ? 'selected' : ''}>${p} (${fmtINR(getPlanPrice(g.plan_prices, p))})</option>`).join('')}</select></div>
+          <div><label class="label-dark">Amount (₹)</label><input id="mp-amt" type="number" required value="${esc(getPlanPrice(g.plan_prices, m.plan))}" class="input-dark text-[#FF6B00] font-bold text-lg" /></div>
+          <div><label class="label-dark">Mode</label><select id="mp-mode" class="input-dark"><option>UPI</option><option>Cash</option><option>Card</option></select></div>
+          <div class="flex gap-2 pt-1"><button type="button" onclick="closeModal()" class="btn-secondary flex-1 text-sm">Cancel</button><button type="submit" class="btn-primary flex-1 text-sm">Confirm &amp; Receipt</button></div>
+        </form>`, 'max-w-sm');
+    }
+
+    async function confirmMarkPaid(e, memberId) {
+      e.preventDefault();
+      try {
+        const g = state.gym;
+        const m = state.members.find((x) => x.id === memberId);
+        const plan = document.getElementById('mp-plan').value;
+        const amount = Number(document.getElementById('mp-amt').value) || 0;
+        const mode = document.getElementById('mp-mode').value;
+        const baseISO = parseDate(m.expiry_date) > parseDate(todayISO()) ? m.expiry_date : todayISO();
+        const valid_till = calcExpiry(baseISO, plan);
+        const receipt_no = genReceiptNo();
+        const paid_at = new Date().toISOString();
+        await sb.from('members').update({ plan, fee: amount, expiry_date: valid_till }).eq('id', memberId);
+        await sb.from('payments').insert({ gym_id: g.id, member_id: memberId, receipt_no, plan, amount, mode, paid_at, valid_till, is_demo: false });
+        await loadOwnerData(state.sessionUser.id); render();
+        openReceiptModal({ receipt_no, gym_name: g.gym_name, gym_logo: g.logo_url, gym_phone: g.phone, gym_city: g.city, member_name: m.name, member_phone: m.phone, plan, amount, mode, paid_at, valid_till });
+        toast('Payment recorded!', 'success');
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    function renderCheckIn() {
+      const r = state.kioskResult;
+      if (r?.type === 'active') {
+        return `<div onclick="resetKiosk()" class="min-h-screen bg-gradient-to-br from-emerald-950 via-[#0a2912] to-[#0A0A0A] flex flex-col items-center justify-center p-6 text-center cursor-pointer anim-fade">
+          ${avatarHtml(r.m.name, r.m.photo_url, 'w-32 h-32 text-4xl border-4 border-[#FF6B00]')}
+          <div class="mt-5 badge bg-[#FF6B00] text-[#0A0A0A] text-sm px-4 py-1.5">Checked In!</div>
+          <h1 class="mt-3 text-4xl sm:text-6xl font-display font-bold">Welcome ${esc(r.m.name)}!</h1>
+          <p class="mt-3 text-3xl font-bold text-[#FF6B00]">${r.left} days left</p>
+          <p class="mt-6 text-xs text-white/40">Auto-resetting in 4 seconds (tap anywhere)</p>
+        </div>`;
+      }
+      if (r?.type === 'expired') {
+        return `<div onclick="resetKiosk()" class="min-h-screen bg-gradient-to-br from-red-950 via-[#2b0909] to-[#0A0A0A] flex flex-col items-center justify-center p-6 text-center cursor-pointer anim-fade">
+          <div class="text-red-400 mb-3">${ic('xCircle', 'w-16 h-16')}</div>
+          <h1 class="text-4xl sm:text-5xl font-display font-bold">Plan Expired</h1>
+          <p class="mt-3 text-xl text-red-200">Hi ${esc(r.m.name)} — please pay <strong class="text-white">${fmtINR(r.due)}</strong> at the desk</p>
+          <p class="mt-6 text-xs text-white/40">Auto-resetting in 4 seconds (tap anywhere)</p>
+        </div>`;
+      }
+      return `
+        <div class="min-h-screen bg-[#0A0A0A] lime-grid radial-glow flex flex-col p-4 sm:p-6">
+          <div class="flex justify-between items-center max-w-4xl w-full mx-auto">
+            <button onclick="clearTimeout(state.kioskTimer);state.kioskResult=null;state.kioskPhone='';state.ownerPage='dashboard';render()" class="btn-secondary text-xs py-2 px-3.5">${ic('arrowLeft', 'w-4 h-4')} Exit Kiosk</button>
+            <div class="font-display font-bold">${esc(state.gym.gym_name)}</div>
+          </div>
+          <div class="flex-1 flex flex-col items-center justify-center max-w-sm w-full mx-auto py-6">
+            <span class="badge bg-[#FF6B00]/15 text-[#FF6B00] border border-[#FF6B00]/30 mb-2">Check-in Desk</span>
+            <h1 class="text-2xl sm:text-3xl font-display font-bold mb-5">Enter Mobile Number</h1>
+            <div class="w-full mb-4 p-4 rounded-2xl bg-[#141414] border-2 border-[#FF6B00]/40 text-center text-3xl font-mono font-bold tracking-widest text-[#FF6B00] min-h-[64px]">+91 ${esc(state.kioskPhone || '••••••••••')}</div>
+            <div class="grid grid-cols-3 gap-3 w-full">
+              ${['1','2','3','4','5','6','7','8','9'].map((d) => `<button onclick="kioskDigit('${d}')" class="h-16 rounded-2xl bg-[#161616] border border-white/[0.08] text-2xl font-display font-bold hover:border-[#FF6B00]/40 active:scale-95">${d}</button>`).join('')}
+              <button onclick="state.kioskPhone='';render()" class="h-16 rounded-2xl bg-white/[0.04] text-sm font-bold text-white/60">CLR</button>
+              <button onclick="kioskDigit('0')" class="h-16 rounded-2xl bg-[#161616] border border-white/[0.08] text-2xl font-display font-bold">0</button>
+              <button onclick="state.kioskPhone=state.kioskPhone.slice(0,-1);render()" class="h-16 rounded-2xl bg-white/[0.04] flex items-center justify-center text-white/70">${ic('backspace', 'w-6 h-6')}</button>
+            </div>
+            <button onclick="submitKiosk()" class="btn-primary w-full mt-5 py-4 text-lg shadow-lime">Check In</button>
+          </div>
+        </div>`;
+    }
+    function kioskDigit(d) { if (state.kioskPhone.length < 10) { state.kioskPhone += d; render(); } }
+    function resetKiosk() { clearTimeout(state.kioskTimer); state.kioskResult = null; state.kioskPhone = ''; render(); }
+    async function submitKiosk() {
+      const p = cleanPhone(state.kioskPhone);
+      if (p.length !== 10) return toast('Enter 10 digits', 'error');
+      const m = state.members.find((x) => cleanPhone(x.phone) === p);
+      if (!m) { toast('Number not found in member list.', 'error'); return; }
+      const left = daysUntil(m.expiry_date);
+      if (left >= 0) {
+        await sb.from('attendance').insert({ gym_id: state.gym.id, member_id: m.id, checked_in_at: new Date().toISOString(), is_demo: false });
+        state.kioskResult = { type: 'active', m, left };
+        loadOwnerData(state.sessionUser.id);
+      } else {
+        state.kioskResult = { type: 'expired', m, due: m.fee || getPlanPrice(state.gym.plan_prices, m.plan) };
+      }
+      render();
+      clearTimeout(state.kioskTimer);
+      state.kioskTimer = setTimeout(resetKiosk, 4000);
+    }
+
+    function renderOwnerTrainers() {
+      return `
+        <div class="space-y-5">
+          <div class="flex justify-between items-center"><h1 class="text-2xl sm:text-3xl font-display font-bold">Trainers</h1><button onclick="openTrainerForm()" class="btn-primary text-sm">${ic('plus', 'w-4 h-4')} Add Trainer</button></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${state.trainers.map((t) => {
+              const assigned = state.members.filter((m) => m.trainer_id === t.id);
+              return `<div class="glass-card p-5 space-y-3">
+                <div class="flex justify-between items-start"><div class="flex items-center gap-3">${avatarHtml(t.name, null, 'w-12 h-12 text-base')}<div><div class="font-bold text-lg">${esc(t.name)}</div><div class="text-xs text-[#FF6B00]">${esc(t.speciality)}</div><div class="text-xs text-white/50 font-mono">${fmtPhone(t.phone)}</div></div></div>
+                  <div class="flex gap-1.5"><button onclick="openTrainerForm('${t.id}')" class="p-2 rounded-lg bg-white/[0.06]">${ic('edit', 'w-4 h-4')}</button><button onclick="deleteTrainer('${t.id}')" class="p-2 rounded-lg bg-red-500/10 text-red-400">${ic('trash', 'w-4 h-4')}</button></div>
+                </div>
+                <div class="pt-2 border-t border-white/[0.07] text-xs"><div class="text-white/50 mb-1.5 font-bold">Assigned (${assigned.length})</div>${assigned.map((m) => `<span class="badge bg-white/[0.06] mr-1 mb-1">${esc(m.name)}</span>`).join('') || '<span class="text-white/35">None yet</span>'}</div>
+              </div>`;
+            }).join('') || '<div class="glass-card p-10 text-center text-white/50 md:col-span-2">No trainers added yet.</div>'}
+          </div>
+        </div>`;
+    }
+    function openTrainerForm(id = null) {
+      const t = id ? state.trainers.find((x) => x.id === id) : null;
+      openModal(t ? 'Edit Trainer' : 'Add Trainer', '', `
+        <form onsubmit="saveTrainer(event, ${t ? `'${t.id}'` : 'null'})" class="space-y-4">
+          <div><label class="label-dark">Name *</label><input id="tf-name" required value="${esc(t?.name || '')}" class="input-dark" /></div>
+          <div><label class="label-dark">Phone (+91)</label><input id="tf-phone" maxlength="10" value="${esc(cleanPhone(t?.phone || ''))}" class="input-dark font-mono" /></div>
+          <div><label class="label-dark">Speciality</label><input id="tf-spec" value="${esc(t?.speciality || 'Strength & Conditioning')}" class="input-dark" /></div>
+          <button type="submit" class="btn-primary w-full">Save Trainer</button>
+        </form>`, 'max-w-sm');
+    }
+    async function saveTrainer(e, id) {
+      e.preventDefault();
+      const payload = { gym_id: state.gym.id, name: document.getElementById('tf-name').value.trim(), phone: cleanPhone(document.getElementById('tf-phone').value), speciality: document.getElementById('tf-spec').value.trim() };
+      const res = id ? await sb.from('trainers').update(payload).eq('id', id) : await sb.from('trainers').insert({ ...payload, is_demo: false });
+      if (res.error) return toast(res.error.message, 'error');
+      closeModal(); toast('Trainer saved!', 'success'); await loadOwnerData(state.sessionUser.id); render();
+    }
+    async function deleteTrainer(id) {
+      if (!confirm('Delete this trainer?')) return;
+      await sb.from('trainers').delete().eq('id', id);
+      toast('Trainer removed', 'success'); await loadOwnerData(state.sessionUser.id); render();
+    }
+
+    function renderOwnerWorkouts() {
+      return `
+        <div class="space-y-5">
+          <h1 class="text-2xl sm:text-3xl font-display font-bold">Workout Plans</h1>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            ${state.workouts.map((w) => `
+              <div class="glass-card p-5 flex flex-col">
+                <div class="flex justify-between items-start mb-3"><div class="w-10 h-10 rounded-xl bg-[#FF6B00]/15 text-[#FF6B00] flex items-center justify-center">${ic('dumbbell', 'w-5 h-5')}</div><button onclick="viewWorkout('${w.id}')" class="btn-secondary text-xs py-1.5 px-3">View</button></div>
+                <h3 class="font-bold text-lg">${esc(w.name)}</h3>
+                <div class="text-xs text-[#FF6B00] font-semibold mt-0.5">${esc(w.goal)}</div>
+                <p class="text-xs text-white/55 mt-2 flex-1">${esc(w.description)}</p>
+                <div class="mt-4 pt-3 border-t border-white/[0.07] space-y-1 text-xs">
+                  ${(w.days || []).slice(0, 6).map((d) => `<div class="flex justify-between"><span class="text-white/45">${esc(d.day.slice(0, 3))}</span><span class="text-white/85 truncate max-w-[150px]">${esc(d.focus)}</span></div>`).join('')}
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+    function viewWorkout(id) {
+      const w = state.workouts.find((x) => x.id === id); if (!w) return;
+      openModal(w.name, w.goal, `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${(w.days || []).map((d) => `
+        <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+          <div class="text-xs font-bold text-[#FF6B00] uppercase mb-1">${esc(d.day)} — ${esc(d.focus)}</div>
+          <div class="space-y-1 text-xs">${(d.exercises || []).map((ex) => `<div class="flex justify-between"><span>${esc(ex.name)}</span><span class="font-mono text-white/50">${esc(ex.sets)}×${esc(ex.reps)}</span></div>`).join('')}</div>
+        </div>`).join('')}</div>`, 'max-w-3xl');
+    }
+
+    function renderOwnerReports() {
+      const total = state.payments.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const months = last6Months().map((mo) => ({
+        label: mo.label,
+        value: state.payments.filter((p) => { const d = new Date(p.paid_at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === mo.key; }).reduce((s, p) => s + Number(p.amount || 0), 0),
+      }));
+      const newMem = last6Months().map((mo) => ({
+        label: mo.label,
+        value: state.members.filter((m) => { const d = parseDate(m.start_date); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === mo.key; }).length,
+      }));
+      const modes = { UPI: 0, Cash: 0, Card: 0 };
+      state.payments.forEach((p) => { modes[p.mode] = (modes[p.mode] || 0) + Number(p.amount || 0); });
+      return `
+        <div class="space-y-6">
+          <h1 class="text-2xl sm:text-3xl font-display font-bold">Reports &amp; Analytics</h1>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="glass-card p-5"><div class="text-xs text-white/50">Total Income</div><div class="text-3xl font-display font-bold text-[#FF6B00] mt-1">${fmtINR(total)}</div></div>
+            <div class="glass-card p-5"><div class="text-xs text-white/50">Transactions</div><div class="text-3xl font-display font-bold mt-1">${state.payments.length}</div></div>
+            <div class="glass-card p-5"><div class="text-xs text-white/50">Avg Ticket</div><div class="text-3xl font-display font-bold mt-1">${fmtINR(state.payments.length ? total / state.payments.length : 0)}</div></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 glass-card p-5"><h2 class="font-bold mb-2">Income by Month</h2>${barChartSvg(months)}</div>
+            <div class="glass-card p-5"><h2 class="font-bold mb-3">Payment Mode Split</h2>${donutChartSvg([{ name: 'UPI', value: modes.UPI, color: '#FF6B00' }, { name: 'Cash', value: modes.Cash, color: '#34D399' }, { name: 'Card', value: modes.Card, color: '#60A5FA' }])}</div>
+          </div>
+          <div class="glass-card p-5"><h2 class="font-bold mb-2">New Members per Month</h2>${barChartSvg(newMem, 'value', '')}</div>
+        </div>`;
+    }
+
+    function renderOwnerSubscription() {
+      const g = state.gym;
+      const tDays = Math.max(0, daysUntil(g.trial_ends_at));
+      return `
+        <div class="space-y-6">
+          <h1 class="text-2xl sm:text-3xl font-display font-bold">Subscription</h1>
+          <div class="glass-card p-6 border-[#FF6B00]/25 flex flex-wrap justify-between items-center gap-4">
+            <div><div class="flex items-center gap-2"><span class="text-xl font-bold uppercase">${esc(g.plan)} Plan</span>${gymBadge(g.status)}</div>
+              <p class="text-sm text-white/60 mt-1">${g.status === 'trial' ? `${tDays} days left in free trial (ends ${fmtDate(g.trial_ends_at)})` : g.plan_ends_at ? `Valid till ${fmtDate(g.plan_ends_at)}` : 'Please renew below.'}</p></div>
+            <div class="font-mono text-xl font-bold text-[#FF6B00]">Code: ${esc(g.gym_code)}</div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${[['basic', 'Basic', 499, state.platformSettings.razorpay_link_499], ['pro', 'Pro', 999, state.platformSettings.razorpay_link_999]].map(([id, name, amt, link]) => `
+              <div class="glass-card p-6 ${id === 'pro' ? 'border-2 border-[#FF6B00]' : ''}">
+                <div class="font-bold text-lg">${name} Plan</div>
+                <div class="text-4xl font-display font-bold text-[#FF6B00] my-2">${fmtINR(amt)}<span class="text-sm text-white/45 font-normal">/mo</span></div>
+                <div class="space-y-2 mt-5">
+                  <button onclick="payRazorpay('${id}')" class="btn-primary w-full">${ic('card', 'w-4 h-4')} Pay ${fmtINR(amt)} ${ic('ext', 'w-3.5 h-3.5')}</button>
+                  <button onclick="markSaaSPaid('${id}', ${amt})" class="btn-secondary w-full text-xs">I have paid ${fmtINR(amt)}</button>
+                </div>
+              </div>`).join('')}
+          </div>
+          <div class="glass-card p-5"><h2 class="font-bold mb-3">Payment Requests</h2>
+            ${state.paymentRequests.map((r) => `<div class="flex justify-between items-center p-3 rounded-xl bg-white/[0.03] mb-2 text-sm"><span><strong class="uppercase">${esc(r.plan)}</strong> • ${fmtINR(r.amount)} • <span class="text-white/45 text-xs">${fmtDate(r.created_at)}</span></span><span class="badge bg-white/10 capitalize">${esc(r.status)}</span></div>`).join('') || '<p class="text-xs text-white/45">No requests yet.</p>'}
+          </div>
+        </div>`;
+    }
+    function payRazorpay(plan) {
+      const link = plan === 'basic' ? state.platformSettings.razorpay_link_499 : state.platformSettings.razorpay_link_999;
+      if (!link || !link.startsWith('http')) return toast('Payment link not set yet by Super Admin.', 'info');
+      window.open(link, '_blank', 'noopener,noreferrer');
+    }
+    async function markSaaSPaid(plan, amount) {
+      const { error } = await sb.from('payment_requests').insert({ gym_id: state.gym.id, plan, amount, status: 'pending' });
+      if (error) return toast(error.message, 'error');
+      toast('Payment request sent to Super Admin!', 'success'); await loadOwnerData(state.sessionUser.id); render();
+    }
+
+    function renderOwnerSettings() {
+      const g = state.gym; const p = { ...DEFAULT_PRICES, ...(g.plan_prices || {}) };
+      const demoCount = state.members.filter((m) => m.is_demo).length;
+      return `
+        <div class="space-y-6 max-w-3xl">
+          <h1 class="text-2xl sm:text-3xl font-display font-bold">Settings</h1>
+          <form onsubmit="saveSettings(event)" class="glass-card p-6 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label class="label-dark">Gym Name</label><input id="st-gym" value="${esc(g.gym_name)}" class="input-dark" /></div>
+              <div><label class="label-dark">Owner Name</label><input id="st-owner" value="${esc(g.owner_name)}" class="input-dark" /></div>
+              <div><label class="label-dark">City</label><input id="st-city" value="${esc(g.city)}" class="input-dark" /></div>
+              <div><label class="label-dark">Phone (+91)</label><input id="st-phone" value="${esc(cleanPhone(g.phone))}" class="input-dark font-mono" /></div>
+              <div class="sm:col-span-2"><label class="label-dark">Upload Gym Logo</label><input id="st-logo" type="file" accept="image/*" class="input-dark text-xs" /></div>
+            </div>
+            <div class="pt-3 border-t border-white/[0.08]">
+              <div class="label-dark mb-2">Membership Plan Prices (₹)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                ${PLAN_NAMES.map((n) => `<div><label class="text-[11px] text-white/50">${n}</label><input id="st-p-${n.replace(/\s/g, '')}" type="number" value="${p[n]}" class="input-dark font-bold text-[#FF6B00]" /></div>`).join('')}
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">Save Settings</button>
+          </form>
+          <div class="glass-card p-6 space-y-3">
+            <h2 class="font-bold flex items-center gap-2">${ic('sparkles', 'w-4 h-4 text-[#FF6B00]')} Demo Data (${demoCount} demo members loaded)</h2>
+            <p class="text-xs text-white/55">Loads 15 Indian demo members, 2 trainers, 6 months of payments &amp; check-ins. Clearing deletes only demo rows.</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="loadDemoData()" class="btn-primary text-sm" ${demoCount > 0 ? 'disabled' : ''}>Load Demo Data</button>
+              <button onclick="clearDemoData()" class="btn-danger text-sm" ${demoCount === 0 ? 'disabled' : ''}>Clear Demo Data</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      try {
+        const g = state.gym;
+        let logo_url = g.logo_url;
+        const logoFile = document.getElementById('st-logo')?.files?.[0];
+        if (logoFile) logo_url = await uploadMedia(logoFile, `${g.id}/logo`);
+        const plan_prices = {
+          '1 Month': Number(document.getElementById('st-p-1Month').value) || 0,
+          '3 Months': Number(document.getElementById('st-p-3Months').value) || 0,
+          '6 Months': Number(document.getElementById('st-p-6Months').value) || 0,
+          '12 Months': Number(document.getElementById('st-p-12Months').value) || 0,
+        };
+        const { error } = await sb.from('gyms').update({
+          gym_name: document.getElementById('st-gym').value.trim(),
+          owner_name: document.getElementById('st-owner').value.trim(),
+          city: document.getElementById('st-city').value.trim(),
+          phone: cleanPhone(document.getElementById('st-phone').value),
+          logo_url, plan_prices,
+        }).eq('id', g.id);
+        if (error) throw error;
+        toast('Settings saved!', 'success'); await loadOwnerData(state.sessionUser.id); render();
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    async function loadDemoData() {
+      try {
+        const g = state.gym;
+        if (state.members.some((m) => m.is_demo)) return toast('Demo data already loaded.', 'info');
+        await ensureWorkouts(g.id);
+        const { data: tr } = await sb.from('trainers').insert([
+          { gym_id: g.id, name: 'Vikram Rathore', phone: '9820112233', speciality: 'Strength & Hypertrophy', is_demo: true },
+          { gym_id: g.id, name: 'Meera Deshmukh', phone: '9845223344', speciality: 'Fat Loss & Functional', is_demo: true },
+        ]).select('id');
+        const tIds = (tr || []).map((x) => x.id);
+        const wpIds = state.workouts.map((x) => x.id);
+        const off = (d) => { const x = new Date(); x.setDate(x.getDate() + d); return toISO(x); };
+        const specs = [
+          ['Aarav Sharma', '9811100001', 'Male', 26, '3 Months', -35, 55],
+          ['Priya Nair', '9811100002', 'Female', 24, '6 Months', -50, 130],
+          ['Rohan Kulkarni', '9811100003', 'Male', 29, '12 Months', -90, 275],
+          ['Ananya Verma', '9811100004', 'Female', 22, '3 Months', -20, 70],
+          ['Karan Mehta', '9811100005', 'Male', 31, '1 Month', -12, 18],
+          ['Sneha Reddy', '9811100006', 'Female', 27, '6 Months', -60, 120],
+          ['Siddharth Joshi', '9811100007', 'Male', 25, '3 Months', -40, 50],
+          ['Neha Kapoor', '9811100008', 'Female', 28, '1 Month', -5, 25],
+          ['Aditya Singh', '9811100009', 'Male', 23, '1 Month', -30, 0],
+          ['Pooja Iyer', '9811100010', 'Female', 30, '3 Months', -88, 2],
+          ['Rahul Choudhary', '9811100011', 'Male', 27, '1 Month', -27, 3],
+          ['Vikas Yadav', '9811100012', 'Male', 32, '1 Month', -36, -6],
+          ['Kavya Menon', '9811100013', 'Female', 25, '3 Months', -102, -12],
+          ['Deepak Gupta', '9811100014', 'Male', 29, '1 Month', -48, -18],
+          ['Riya Bansal', '9811100015', 'Female', 21, '1 Month', -33, -3],
+        ];
+        const { data: mems, error } = await sb.from('members').insert(specs.map((s, i) => ({
+          gym_id: g.id, name: s[0], phone: s[1], gender: s[2], age: s[3], plan: s[4],
+          fee: getPlanPrice(g.plan_prices, s[4]), start_date: off(s[5]), expiry_date: off(s[6]),
+          trainer_id: tIds[i % tIds.length] || null, workout_plan_id: wpIds[i % wpIds.length] || null, is_demo: true,
+        }))).select('*');
+        if (error) throw error;
+        const modes = ['UPI', 'Cash', 'Card'];
+        const payRows = [];
+        const now = new Date();
+        mems.forEach((m, i) => {
+          payRows.push({ gym_id: g.id, member_id: m.id, receipt_no: genReceiptNo(), plan: m.plan, amount: m.fee, mode: modes[i % 3], paid_at: new Date(m.start_date).toISOString(), valid_till: m.expiry_date, is_demo: true });
+          const hd = new Date(now.getFullYear(), now.getMonth() - ((i % 5) + 1), 10);
+          payRows.push({ gym_id: g.id, member_id: m.id, receipt_no: `GD-D${i}${hd.getMonth()}`, plan: '1 Month', amount: getPlanPrice(g.plan_prices, '1 Month'), mode: modes[(i + 1) % 3], paid_at: hd.toISOString(), valid_till: addMonths(toISO(hd), 1), is_demo: true });
+        });
+        await sb.from('payments').insert(payRows);
+        await sb.from('attendance').insert(mems.slice(0, 8).map((m, i) => { const dt = new Date(); dt.setHours(6 + (i % 4), 15, 0, 0); return { gym_id: g.id, member_id: m.id, checked_in_at: dt.toISOString(), is_demo: true }; }));
+        toast('Demo data loaded (15 members, 2 trainers, 6m payments)!', 'success');
+        await loadOwnerData(state.sessionUser.id); render();
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    async function clearDemoData() {
+      if (!confirm('Clear all demo rows? Real data stays safe.')) return;
+      const g = state.gym;
+      await sb.from('attendance').delete().eq('gym_id', g.id).eq('is_demo', true);
+      await sb.from('payments').delete().eq('gym_id', g.id).eq('is_demo', true);
+      await sb.from('members').delete().eq('gym_id', g.id).eq('is_demo', true);
+      await sb.from('trainers').delete().eq('gym_id', g.id).eq('is_demo', true);
+      toast('Demo data cleared!', 'success'); await loadOwnerData(state.sessionUser.id); render();
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW: MEMBER PORTAL
+    // -------------------------------------------------------------------------
+    function renderMember() {
+      const d = state.memberPortal; if (!d) { state.view = 'landing'; return renderLanding(); }
+      const { member: m, gym: g, trainer, workout_plan: wp, payments, attendance } = d;
+      const left = daysUntil(m.expiry_date);
+      const total = (PLAN_MONTHS[m.plan] || 1) * 30;
+      const r = 54; const c = 2 * Math.PI * r;
+      const dash = c * (1 - Math.min(1, Math.max(0, left / total)));
+      const col = left < 0 ? '#ef4444' : left <= 3 ? '#f59e0b' : '#FF6B00';
+      const now = new Date();
+      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+      const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const present = new Set(attendance.map((a) => new Date(a.checked_in_at).getDate()));
+      const todayName = WEEKDAYS[now.getDay()];
+      const todayW = wp?.days?.find((x) => x.day.toLowerCase() === todayName.toLowerCase()) || null;
+      const waMsg = `Hi ${g.gym_name}! I'm ${m.name} (${fmtPhone(m.phone)}). I'd like to renew my ${m.plan} plan (expires ${fmtDate(m.expiry_date)}).`;
+
+      return `
+        <div class="min-h-screen bg-[#0A0A0A] lime-grid pb-12 text-white">
+          <header class="sticky top-0 z-30 h-16 px-4 bg-[#0D0D0D]/90 border-b border-white/[0.08] flex items-center justify-between max-w-lg mx-auto">
+            <div class="font-display font-bold">${esc(g.gym_name)}</div>
+            <button onclick="localStorage.removeItem('gymdesk_member_portal_session');state.memberPortal=null;state.view='landing';render()" class="btn-secondary text-xs py-1.5 px-3">Logout</button>
+          </header>
+          <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
+            <div class="glass-card p-6 border-[#FF6B00]/25">
+              <div class="flex items-center gap-4 mb-5">${avatarHtml(m.name, m.photo_url, 'w-16 h-16 text-xl')}<div><div class="text-xs text-white/50">Welcome,</div><h1 class="text-2xl font-display font-bold">${esc(m.name)}</h1><div class="text-xs text-[#FF6B00] font-semibold">${esc(m.plan)}</div></div></div>
+              <div class="flex flex-col sm:flex-row items-center gap-5 pt-4 border-t border-white/[0.08]">
+                <div class="relative w-32 h-32 flex items-center justify-center shrink-0">
+                  <svg class="w-full h-full -rotate-90" viewBox="0 0 130 130"><circle cx="65" cy="65" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="11" /><circle cx="65" cy="65" r="${r}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${dash}" /></svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center"><span class="text-3xl font-display font-bold" style="color:${col}">${Math.max(0, left)}</span><span class="text-[10px] uppercase text-white/55 font-bold">${left < 0 ? 'Expired' : 'Days Left'}</span></div>
+                </div>
+                <div class="flex-1 w-full space-y-2 text-xs">
+                  <div class="flex justify-between p-2.5 rounded-xl bg-white/[0.04]"><span class="text-white/50">Valid Till</span><strong style="color:${col}">${fmtDate(m.expiry_date)}</strong></div>
+                  <div class="flex justify-between p-2.5 rounded-xl bg-white/[0.04]"><span class="text-white/50">Fee</span><strong class="text-[#FF6B00]">${fmtINR(m.fee)}</strong></div>
+                </div>
+              </div>
+              <button onclick="openPortalRenewWA()" class="btn-primary w-full mt-5 py-3">${ic('whatsapp', 'w-4 h-4')} Renew on WhatsApp</button>
+            </div>
+            <div class="glass-card p-5"><h2 class="font-bold mb-3">Today's Workout (${esc(todayName)})</h2>
+              ${todayW ? `<div class="text-xs text-[#FF6B00] font-semibold mb-2">${esc(todayW.focus)}</div><div class="space-y-1.5">${todayW.exercises.map((ex) => `<div class="flex justify-between p-2.5 rounded-xl bg-white/[0.03] text-sm"><span>${esc(ex.name)}</span><span class="font-mono text-[#FF6B00] text-xs">${esc(ex.sets)}×${esc(ex.reps)}</span></div>`).join('')}</div>` : '<p class="text-xs text-white/50">Rest day or no plan assigned.</p>'}
+            </div>
+            <div class="glass-card p-5"><h2 class="font-bold mb-3">Attendance — ${now.toLocaleString('en-IN', { month: 'long' })} (${present.size})</h2>
+              <div class="grid grid-cols-7 gap-1.5 text-center text-xs">${Array(firstDay).fill('<div></div>').join('')}${Array.from({ length: dim }, (_, i) => { const day = i + 1; return `<div class="h-8 rounded-lg flex items-center justify-center font-bold ${present.has(day) ? 'bg-[#FF6B00] text-[#0A0A0A]' : 'bg-white/[0.03] text-white/45'}">${day}</div>`; }).join('')}</div>
+            </div>
+            ${trainer ? `<div class="glass-card p-5 flex justify-between items-center"><div><div class="text-xs text-white/50">Your Trainer</div><div class="font-bold">${esc(trainer.name)}</div><div class="text-xs text-[#FF6B00]">${esc(trainer.speciality)} • ${fmtPhone(trainer.phone)}</div></div><a href="tel:+91${esc(cleanPhone(trainer.phone))}" class="btn-primary text-xs py-2 px-3">Call</a></div>` : ''}
+            <div class="glass-card p-5"><h2 class="font-bold mb-3">Payment History</h2>
+              ${payments.map((p) => `<div class="flex justify-between items-center p-3 rounded-xl bg-white/[0.03] mb-2 text-xs"><div><div class="font-bold text-sm">${esc(p.plan)} • ${esc(p.mode)}</div><div class="text-white/45">${fmtDate(p.paid_at)} • Valid till ${fmtDate(p.valid_till)}</div></div><span class="font-display font-bold text-base text-[#FF6B00]">${fmtINR(p.amount)}</span></div>`).join('') || '<p class="text-xs text-white/45">No payments yet.</p>'}
+            </div>
+          </main>
+        </div>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW: SUPER ADMIN PANEL
+    // -------------------------------------------------------------------------
+    function renderAdmin() {
+      const gyms = state.adminGyms;
+      const active = gyms.filter((g) => g.status === 'active');
+      const mrr = active.reduce((s, g) => s + (g.plan === 'pro' ? 999 : 499), 0);
+      const q = state.adminSearch.toLowerCase();
+      const fg = gyms.filter((g) => !q || g.gym_name.toLowerCase().includes(q) || g.owner_name.toLowerCase().includes(q) || g.city.toLowerCase().includes(q));
+      const gm = Object.fromEntries(gyms.map((g) => [g.id, g]));
+      return `
+        <div class="min-h-screen bg-[#0A0A0A] text-white">
+          <header class="sticky top-0 z-30 h-16 px-4 sm:px-6 bg-[#0D0D0D]/90 border-b border-white/[0.08] flex items-center justify-between">
+            ${logoHtml('Super Admin Panel')}
+            <button onclick="doLogout()" class="btn-danger text-xs py-2">${ic('logout', 'w-4 h-4')} Logout</button>
+          </header>
+          <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+              <div class="glass-card p-4"><div class="text-xs text-white/50">Total Gyms</div><div class="text-3xl font-display font-bold">${gyms.length}</div></div>
+              <div class="glass-card p-4"><div class="text-xs text-white/50">Active</div><div class="text-3xl font-display font-bold text-[#FF6B00]">${active.length}</div></div>
+              <div class="glass-card p-4"><div class="text-xs text-white/50">Trial</div><div class="text-3xl font-display font-bold text-sky-300">${gyms.filter((g) => g.status === 'trial').length}</div></div>
+              <div class="glass-card p-4"><div class="text-xs text-white/50">Expired</div><div class="text-3xl font-display font-bold text-red-400">${gyms.filter((g) => g.status === 'expired' || g.status === 'suspended').length}</div></div>
+              <div class="glass-card p-4 border-[#FF6B00]/30"><div class="text-xs text-white/60">MRR</div><div class="text-3xl font-display font-bold text-[#FF6B00]">${fmtINR(mrr)}</div></div>
+            </div>
+            <form onsubmit="saveAdminLinks(event)" class="glass-card p-5 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+              <div><label class="label-dark">Razorpay Link ₹499</label><input id="al-499" value="${esc(state.platformSettings.razorpay_link_499 || '')}" placeholder="https://rzp.io/l/..." class="input-dark text-xs" /></div>
+              <div><label class="label-dark">Razorpay Link ₹999</label><input id="al-999" value="${esc(state.platformSettings.razorpay_link_999 || '')}" placeholder="https://rzp.io/l/..." class="input-dark text-xs" /></div>
+              <button type="submit" class="btn-primary text-sm">Save Payment Links</button>
+            </form>
+            <div class="glass-card p-5"><h2 class="font-bold mb-3">Payment Requests</h2>
+              ${state.adminRequests.map((r) => `<div class="flex flex-wrap justify-between items-center gap-3 p-3.5 rounded-xl bg-white/[0.03] mb-2 text-sm">
+                <div><strong>${esc(gm[r.gym_id]?.gym_name || 'Gym')}</strong> • <span class="uppercase">${esc(r.plan)}</span> • <strong class="text-[#FF6B00]">${fmtINR(r.amount)}</strong> • <span class="text-xs text-white/45">${fmtDate(r.created_at)}</span></div>
+                ${r.status === 'pending' ? `<button onclick="approveReq('${r.id}','${r.gym_id}','${r.plan}')" class="btn-primary text-xs py-1.5 px-3">Approve (30 days)</button>` : `<span class="badge bg-[#FF6B00]/15 text-[#FF6B00] capitalize">${esc(r.status)}</span>`}
+              </div>`).join('') || '<p class="text-xs text-white/45">No payment requests yet.</p>'}
+            </div>
+            <div class="glass-card p-5">
+              <div class="flex flex-wrap justify-between items-center gap-3 mb-4"><h2 class="font-bold">All Gyms</h2><input value="${esc(state.adminSearch)}" oninput="state.adminSearch=this.value;render()" placeholder="Search gym, owner, city..." class="input-dark w-64 py-2 text-sm" /></div>
+              <div class="overflow-x-auto"><table class="w-full text-sm">
+                <thead class="text-xs uppercase text-white/45 border-b border-white/[0.08]"><tr><th class="text-left py-2 pr-3">Gym</th><th class="text-left py-2 pr-3">Owner</th><th class="text-left py-2 pr-3">City</th><th class="text-left py-2 pr-3">Plan</th><th class="text-left py-2 pr-3">Status</th><th class="text-center py-2 pr-3">Members</th><th class="text-right py-2">Actions</th></tr></thead>
+                <tbody class="divide-y divide-white/[0.05]">
+                  ${fg.map((g) => `<tr><td class="py-3 pr-3 font-bold">${esc(g.gym_name)}<div class="text-[10px] font-mono text-[#FF6B00]">${esc(g.gym_code)}</div></td><td class="py-3 pr-3 text-xs">${esc(g.owner_name)}</td><td class="py-3 pr-3 text-xs">${esc(g.city)}</td><td class="py-3 pr-3 uppercase text-xs font-bold">${esc(g.plan)}</td><td class="py-3 pr-3">${gymBadge(g.status)}</td><td class="py-3 pr-3 text-center font-bold">${g.member_count}</td>
+                    <td class="py-3 text-right whitespace-nowrap space-x-1">
+                      <button onclick="adminAct('${g.id}','activate')" class="px-2 py-1 rounded bg-[#FF6B00]/15 text-[#FF6B00] text-xs font-bold">Activate 30d</button>
+                      <button onclick="adminAct('${g.id}','trial')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-300 text-xs font-bold">+7d Trial</button>
+                      <button onclick="adminAct('${g.id}','suspend')" class="px-2 py-1 rounded bg-red-500/15 text-red-400 text-xs font-bold">Suspend</button>
+                    </td></tr>`).join('')}
+                </tbody>
+              </table></div>
+            </div>
+          </main>
+        </div>`;
+    }
+    async function saveAdminLinks(e) {
+      e.preventDefault();
+      const { error } = await sb.from('platform_settings').upsert({ id: 1, razorpay_link_499: document.getElementById('al-499').value.trim(), razorpay_link_999: document.getElementById('al-999').value.trim(), updated_at: new Date().toISOString() });
+      if (error) return toast(error.message, 'error');
+      toast('Links saved!', 'success'); await loadAdminData(); render();
+    }
+    async function approveReq(id, gymId, plan) {
+      const end = new Date(); end.setDate(end.getDate() + 30);
+      await sb.from('gyms').update({ plan, status: 'active', plan_ends_at: end.toISOString() }).eq('id', gymId);
+      await sb.from('payment_requests').update({ status: 'approved', resolved_at: new Date().toISOString() }).eq('id', id);
+      toast('Approved for 30 days!', 'success'); await loadAdminData(); render();
+    }
+    async function adminAct(gymId, act) {
+      if (act === 'activate') { const d = new Date(); d.setDate(d.getDate() + 30); await sb.from('gyms').update({ status: 'active', plan_ends_at: d.toISOString() }).eq('id', gymId); }
+      if (act === 'trial') { const d = new Date(); d.setDate(d.getDate() + 7); await sb.from('gyms').update({ status: 'trial', trial_ends_at: d.toISOString() }).eq('id', gymId); }
+      if (act === 'suspend') { await sb.from('gyms').update({ status: 'suspended' }).eq('id', gymId); }
+      toast('Updated gym status!', 'success'); await loadAdminData(); render();
+    }
+
+    // -------------------------------------------------------------------------
+    // MAIN RENDER & BOOT
+    // -------------------------------------------------------------------------
+    function render() {
+      const root = document.getElementById('app');
+      if (state.view === 'setup') root.innerHTML = renderSetup();
+      else if (state.view === 'auth') root.innerHTML = renderAuth();
+      else if (state.view === 'owner') root.innerHTML = renderOwner();
+      else if (state.view === 'member') root.innerHTML = renderMember();
+      else if (state.view === 'admin') root.innerHTML = renderAdmin();
+      else root.innerHTML = renderLanding();
+    }
+
+    (async function boot() {
+      render(); // Show landing page immediately — zero blank screen!
+      if (!isConfigured()) return;
+      const ok = await checkDB();
+      if (!ok) { state.view = 'setup'; render(); return; }
+      if (state.memberPortal) { state.view = 'member'; render(); return; }
+      const { data } = await sb.auth.getSession();
+      const user = data?.session?.user;
+      if (user) {
+        state.sessionUser = user;
+        if ((user.email || '').toLowerCase() === SUPER_ADMIN_EMAIL) { await loadAdminData(); state.view = 'admin'; }
+        else { await loadOwnerData(user.id); state.view = 'owner'; }
+        render();
+      }
+    })();
+  </script>
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
+</body>
+</html>
