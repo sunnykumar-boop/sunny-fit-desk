@@ -72,30 +72,12 @@
     .anim-fade { animation: fadeIn 0.28s ease-out forwards; }
     .anim-up { animation: slideUp 0.35s cubic-bezier(0.16,1,0.3,1) forwards; }
     .anim-float { animation: floatY 5.5s ease-in-out infinite; }
+    #receipt-print-sheet { display: none; }
     @media print {
-      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      html, body { background: #FFF !important; color: #000 !important; margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
-      #app, #toast-root, .no-print { display: none !important; }
-      #modal-root, .receipt-modal-backdrop, .receipt-modal-shell, .print-receipt {
-        position: static !important;
-        inset: auto !important;
-        display: block !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        height: auto !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #FFF !important;
-        border: none !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        overflow: visible !important;
-        transform: none !important;
-        animation: none !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-      }
-      .print-receipt { max-width: 480px !important; margin: 24px auto !important; padding: 8px !important; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box !important; }
+      html, body { background: #FFFFFF !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; width: 100% !important; height: auto !important; overflow: visible !important; }
+      body > *:not(#receipt-print-sheet) { display: none !important; visibility: hidden !important; }
+      #receipt-print-sheet { display: block !important; visibility: visible !important; width: 100% !important; max-width: 520px !important; margin: 20px auto !important; padding: 0 !important; background: #FFFFFF !important; }
     }
   </style>
 </head>
@@ -103,6 +85,7 @@
   <div id="app"></div>
   <div id="toast-root" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print"></div>
   <div id="modal-root"></div>
+  <div id="receipt-print-sheet"></div>
 
   <script>
     // =========================================================================
@@ -540,7 +523,11 @@
     // -------------------------------------------------------------------------
     // MODALS
     // -------------------------------------------------------------------------
-    function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+      const ps = document.getElementById('receipt-print-sheet');
+      if (ps) ps.innerHTML = '';
+    }
     function openModal(title, subtitle, bodyHtml, maxW = 'max-w-lg') {
       document.getElementById('modal-root').innerHTML = `
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
@@ -568,7 +555,50 @@
         '',
         'Thank you for being part of our fitness family! 💪',
       ].join('\n');
+      window._lastReceipt = rec;
       window._lastReceiptWA = { phone: rec.member_phone, msg: waMsg };
+
+      // Populate dedicated standalone print sheet directly under <body> (100% inline CSS, zero modal clipping)
+      const printSheet = document.getElementById('receipt-print-sheet');
+      if (printSheet) {
+        printSheet.innerHTML = `
+          <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; background:#FFFFFF; color:#18181B; border:2px solid #E4E4E7; border-radius:16px; padding:28px; max-width:480px; margin:0 auto;">
+            <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:2px dashed #D4D4D8; padding-bottom:18px; margin-bottom:18px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                ${rec.gym_logo
+                  ? `<img src="${esc(rec.gym_logo)}" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:1px solid #E4E4E7;" />`
+                  : `<div style="width:52px;height:52px;border-radius:12px;background:#0A0A0A;color:#FF6B00;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;">S</div>`}
+                <div>
+                  <div style="font-size:20px;font-weight:800;color:#09090B;line-height:1.15;">${esc(rec.gym_name)}</div>
+                  <div style="font-size:12px;color:#71717A;margin-top:3px;">${esc(rec.gym_city || '')}${rec.gym_city ? ' • ' : ''}${esc(fmtPhone(rec.gym_phone))}</div>
+                </div>
+              </div>
+              <span style="background:#D1FAE5;color:#047857;font-size:11px;font-weight:800;padding:5px 10px;border-radius:6px;letter-spacing:0.06em;">PAID</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:18px;">
+              <div>
+                <div style="font-size:10px;font-weight:700;color:#71717A;text-transform:uppercase;letter-spacing:0.08em;">Receipt No</div>
+                <div style="font-size:15px;font-weight:700;color:#09090B;font-family:monospace;margin-top:2px;">${esc(rec.receipt_no)}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:10px;font-weight:700;color:#71717A;text-transform:uppercase;letter-spacing:0.08em;">Date</div>
+                <div style="font-size:15px;font-weight:700;color:#09090B;margin-top:2px;">${fmtDate(rec.paid_at)}</div>
+              </div>
+            </div>
+            <table style="width:100%;border-collapse:collapse;border-top:2px dashed #D4D4D8;border-bottom:2px dashed #D4D4D8;margin:16px 0;">
+              <tr><td style="padding:10px 0 6px;font-size:13px;color:#71717A;">Member</td><td style="padding:10px 0 6px;font-size:14px;font-weight:700;color:#09090B;text-align:right;">${esc(rec.member_name)}</td></tr>
+              <tr><td style="padding:6px 0;font-size:13px;color:#71717A;">Phone</td><td style="padding:6px 0;font-size:14px;font-weight:600;color:#27272A;text-align:right;">${esc(fmtPhone(rec.member_phone))}</td></tr>
+              <tr><td style="padding:6px 0;font-size:13px;color:#71717A;">Plan</td><td style="padding:6px 0;font-size:14px;font-weight:700;color:#09090B;text-align:right;">${esc(rec.plan)}</td></tr>
+              <tr><td style="padding:6px 0;font-size:13px;color:#71717A;">Payment Mode</td><td style="padding:6px 0;font-size:14px;font-weight:700;color:#09090B;text-align:right;">${esc(rec.mode)}</td></tr>
+              <tr><td style="padding:6px 0 12px;font-size:13px;color:#71717A;">Valid Till</td><td style="padding:6px 0 12px;font-size:14px;font-weight:800;color:#047857;text-align:right;">${fmtDate(rec.valid_till)}</td></tr>
+            </table>
+            <div style="background:#0A0A0A;color:#FFFFFF;border-radius:12px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;margin-top:18px;">
+              <span style="font-size:12px;font-weight:700;color:#A1A1AA;letter-spacing:0.08em;text-transform:uppercase;">Amount Paid</span>
+              <span style="font-size:28px;font-weight:800;color:#FF6B00;">${fmtINR(rec.amount)}</span>
+            </div>
+            <p style="text-align:center;font-size:11px;color:#71717A;margin-top:18px;margin-bottom:0;">Thank you for training with ${esc(rec.gym_name)}. Powered by Sunny Fit Desk.</p>
+          </div>`;
+      }
       document.getElementById('modal-root').innerHTML = `
         <div class="receipt-modal-backdrop fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
           <div class="receipt-modal-shell w-full max-w-md bg-[#121212] border border-white/15 rounded-2xl shadow-2xl overflow-hidden anim-up">
@@ -603,12 +633,147 @@
                 <p class="text-center text-[11px] text-zinc-400 mt-4">Thank you for training with ${esc(rec.gym_name)}. Powered by Sunny Fit Desk.</p>
               </div>
             </div>
-            <div class="px-5 pb-5 flex flex-col sm:flex-row gap-2.5 no-print">
-              <button onclick="window.print()" class="btn-secondary flex-1 text-sm">${ic('printer', 'w-4 h-4')} Print / Download</button>
-              <button onclick="openWA(window._lastReceiptWA.phone, window._lastReceiptWA.msg)" class="btn-primary flex-1 text-sm">${ic('whatsapp', 'w-4 h-4')} Send on WhatsApp</button>
+            <div class="px-5 pb-5 flex flex-col gap-2.5 no-print">
+              <div class="flex gap-2.5">
+                <button onclick="downloadReceiptPNG()" class="btn-secondary flex-1 text-sm">${ic('download', 'w-4 h-4')} Save Image</button>
+                <button onclick="printReceiptClean()" class="btn-secondary flex-1 text-sm">${ic('printer', 'w-4 h-4')} Print / PDF</button>
+              </div>
+              <button onclick="openWA(window._lastReceiptWA.phone, window._lastReceiptWA.msg)" class="btn-primary w-full text-sm">${ic('whatsapp', 'w-4 h-4')} Send on WhatsApp</button>
             </div>
           </div>
         </div>`;
+    }
+
+    function printReceiptClean() {
+      // Ensure print sheet exists and trigger native print (works on Chrome, Edge & Android APK PrintManager)
+      window.print();
+    }
+
+    function downloadReceiptPNG() {
+      const rec = window._lastReceipt;
+      if (!rec) return;
+      try {
+        const w = 800, h = 980;
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        const roundRect = (x, y, rw, rh, rad, fill, stroke) => {
+          ctx.beginPath();
+          ctx.moveTo(x + rad, y);
+          ctx.arcTo(x + rw, y, x + rw, y + rh, rad);
+          ctx.arcTo(x + rw, y + rh, x, y + rh, rad);
+          ctx.arcTo(x, y + rh, x, y, rad);
+          ctx.arcTo(x, y, x + rw, y, rad);
+          ctx.closePath();
+          if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 3; ctx.stroke(); }
+        };
+
+        // Background
+        ctx.fillStyle = '#0A0A0A';
+        ctx.fillRect(0, 0, w, h);
+        // White receipt card
+        roundRect(40, 40, w - 80, h - 80, 28, '#FFFFFF', '#E4E4E7');
+
+        // Brand box
+        roundRect(84, 88, 84, 84, 18, '#0A0A0A');
+        ctx.fillStyle = '#FF6B00';
+        ctx.font = 'bold 44px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('S', 126, 146);
+
+        // Gym name & contact
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#09090B';
+        ctx.font = 'bold 34px Arial, sans-serif';
+        ctx.fillText(String(rec.gym_name || '').slice(0, 24), 188, 126);
+        ctx.fillStyle = '#71717A';
+        ctx.font = '20px Arial, sans-serif';
+        ctx.fillText(`${rec.gym_city ? rec.gym_city + ' • ' : ''}${fmtPhone(rec.gym_phone)}`, 188, 158);
+
+        // PAID badge
+        roundRect(w - 190, 102, 106, 44, 10, '#D1FAE5');
+        ctx.fillStyle = '#047857';
+        ctx.font = 'bold 20px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('PAID', w - 137, 131);
+
+        // Dashed divider 1
+        ctx.strokeStyle = '#D4D4D8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath(); ctx.moveTo(84, 212); ctx.lineTo(w - 84, 212); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Receipt No & Date
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#71717A'; ctx.font = 'bold 16px Arial, sans-serif';
+        ctx.fillText('RECEIPT NO', 84, 256);
+        ctx.fillStyle = '#09090B'; ctx.font = 'bold 26px monospace';
+        ctx.fillText(String(rec.receipt_no || ''), 84, 290);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#71717A'; ctx.font = 'bold 16px Arial, sans-serif';
+        ctx.fillText('DATE', w - 84, 256);
+        ctx.fillStyle = '#09090B'; ctx.font = 'bold 26px Arial, sans-serif';
+        ctx.fillText(fmtDate(rec.paid_at), w - 84, 290);
+
+        // Dashed divider 2
+        ctx.strokeStyle = '#D4D4D8';
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath(); ctx.moveTo(84, 328); ctx.lineTo(w - 84, 328); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Detail rows
+        const rows = [
+          ['Member', String(rec.member_name || ''), '#09090B'],
+          ['Phone', fmtPhone(rec.member_phone), '#27272A'],
+          ['Plan', String(rec.plan || ''), '#09090B'],
+          ['Payment Mode', String(rec.mode || ''), '#09090B'],
+          ['Valid Till', fmtDate(rec.valid_till), '#047857'],
+        ];
+        rows.forEach(([label, val, col], idx) => {
+          const y = 390 + idx * 58;
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#71717A'; ctx.font = '24px Arial, sans-serif';
+          ctx.fillText(label, 84, y);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = col; ctx.font = 'bold 25px Arial, sans-serif';
+          ctx.fillText(val, w - 84, y);
+        });
+
+        // Dashed divider 3
+        ctx.strokeStyle = '#D4D4D8';
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath(); ctx.moveTo(84, 672); ctx.lineTo(w - 84, 672); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Total black box
+        roundRect(84, 710, w - 168, 118, 20, '#0A0A0A');
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#A1A1AA'; ctx.font = 'bold 20px Arial, sans-serif';
+        ctx.fillText('AMOUNT PAID', 120, 777);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#FF6B00'; ctx.font = 'bold 48px Arial, sans-serif';
+        ctx.fillText(fmtINR(rec.amount), w - 120, 785);
+
+        // Footer
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#71717A'; ctx.font = '18px Arial, sans-serif';
+        ctx.fillText(`Thank you for training with ${rec.gym_name}.`, w / 2, 876);
+        ctx.fillText('Powered by Sunny Fit Desk', w / 2, 906);
+
+        // Download PNG
+        const link = document.createElement('a');
+        link.download = `Receipt-${rec.receipt_no || 'SunnyFitDesk'}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        toast('Receipt image saved!', 'success');
+      } catch (err) {
+        toast('Could not save image, try Print / PDF.', 'error');
+      }
     }
 
     // -------------------------------------------------------------------------
