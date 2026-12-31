@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sunnyfitdesk-v2';
+const CACHE_NAME = 'sunnyfitdesk-v3';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.svg', './icon-512.svg', './hero-left.jpg', './hero-right.jpg'];
 
 self.addEventListener('install', (event) => {
