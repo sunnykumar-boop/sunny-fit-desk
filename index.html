@@ -887,7 +887,7 @@
                 </div>
                 ${state.authTab === 'owner' ? `
                   <form onsubmit="handleOwnerLogin(event)" class="space-y-4">
-                    <div><label class="label-dark">Email</label><input id="l-email" type="email" required placeholder="you@gym.in" class="input-dark" /></div>
+                    <div><label class="label-dark">Email</label><input id="l-email" type="email" required placeholder="sunny@gmail.com" class="input-dark" /></div>
                     <div><label class="label-dark">Password</label><input id="l-pass" type="password" required placeholder="••••••••" class="input-dark" /></div>
                     <button type="submit" class="btn-primary w-full py-3">Login to Dashboard</button>
                     <p class="text-center text-sm text-white/55 pt-1">New? <button type="button" onclick="state.authMode='signup';render()" class="text-[#FF6B00] font-bold hover:underline">Start 14-Day Free Trial</button></p>
@@ -896,7 +896,7 @@
                   <form onsubmit="handleMemberLogin(event)" class="space-y-4">
                     <div class="p-3 rounded-xl bg-[#FF6B00]/10 border border-[#FF6B00]/20 text-xs text-white/75">No password needed! Enter your 6-character Gym Code &amp; registered mobile number.</div>
                     <div><label class="label-dark">Gym Code</label><input id="m-code" type="text" required maxlength="8" placeholder="AB12CD" class="input-dark font-mono uppercase tracking-widest" /></div>
-                    <div><label class="label-dark">Mobile Number (+91)</label><input id="m-phone" type="tel" required maxlength="10" placeholder="9876543210" class="input-dark font-mono" /></div>
+                    <div><label class="label-dark">Mobile Number (+91)</label><input id="m-phone" type="tel" required maxlength="10" placeholder="7992388985" class="input-dark font-mono" /></div>
                     <button type="submit" class="btn-primary w-full py-3">Open Member App</button>
                   </form>
                 `}
@@ -907,11 +907,11 @@
                 </div>
                 <form onsubmit="handleOwnerSignup(event)" class="space-y-4">
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div><label class="label-dark">Owner Name</label><input id="s-owner" required placeholder="Rajesh Sharma" class="input-dark" /></div>
-                    <div><label class="label-dark">Gym Name</label><input id="s-gym" required placeholder="Iron Pulse Fitness" class="input-dark" /></div>
-                    <div><label class="label-dark">City</label><input id="s-city" required placeholder="Jaipur" class="input-dark" /></div>
-                    <div><label class="label-dark">Phone (+91)</label><input id="s-phone" required maxlength="10" placeholder="9876543210" class="input-dark font-mono" /></div>
-                    <div><label class="label-dark">Email</label><input id="s-email" type="email" required placeholder="owner@gym.in" class="input-dark" /></div>
+                    <div><label class="label-dark">Owner Name</label><input id="s-owner" required placeholder="Sunny Kumar" class="input-dark" /></div>
+                    <div><label class="label-dark">Gym Name</label><input id="s-gym" required placeholder="Sunny Gym Club" class="input-dark" /></div>
+                    <div><label class="label-dark">City</label><input id="s-city" required placeholder="Barauni" class="input-dark" /></div>
+                    <div><label class="label-dark">Phone (+91)</label><input id="s-phone" required maxlength="10" placeholder="7992388985" class="input-dark font-mono" /></div>
+                    <div><label class="label-dark">Email</label><input id="s-email" type="email" required placeholder="sunny@gmail.com" class="input-dark" /></div>
                     <div><label class="label-dark">Password</label><input id="s-pass" type="password" required minlength="6" placeholder="Min 6 chars" class="input-dark" /></div>
                   </div>
                   <div class="grid grid-cols-2 gap-3">
