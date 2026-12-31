@@ -621,7 +621,7 @@
         ['Do gym members need an email or password?', 'No! Members just enter your 6-character Gym Code and registered phone number to view days left, attendance, receipts, trainer & today’s workout.'],
         ['How do WhatsApp reminders work?', 'No API setup required. Clicking Send WhatsApp Reminder opens WhatsApp with a pre-filled message addressed to the member’s +91 number.'],
         ['Can I install Sunny Fit Desk on Android?', 'Yes! Sunny Fit Desk is a full PWA — add it to your Android home screen for a full-screen app experience.'],
-        ['Can I test with sample data first?', 'Yes! Inside Settings click "Load Demo Data" to add 15 realistic Indian members, 2 trainers, 6 months of payments & check-ins.'],
+        ['Can I try it before paying?', 'Yes! Every new gym gets a 14-day free trial with full access — no credit card required.'],
       ];
       const banner = !isConfigured() ? `
         <div class="bg-[#FF6B00] text-[#0A0A0A] px-4 py-2 text-xs font-bold flex flex-wrap items-center justify-center gap-3">
@@ -1149,8 +1149,8 @@
 
           ${state.members.length === 0 ? `
             <div class="glass-card p-5 border-[#FF6B00]/30 bg-gradient-to-r from-[#211207] to-[#121212] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div><div class="font-bold text-base">Your gym is ready!</div><p class="text-sm text-white/60">Load 15 realistic Indian demo members, 2 trainers &amp; 6 months of payments to explore.</p></div>
-              <button onclick="loadDemoData()" class="btn-primary text-sm shrink-0">${ic('sparkles', 'w-4 h-4')} Load Demo Data</button>
+              <div><div class="font-bold text-base">Your gym is ready!</div><p class="text-sm text-white/60">Add your first member to start tracking fees, check-ins, and monthly income.</p></div>
+              <button onclick="openMemberForm()" class="btn-primary text-sm shrink-0">${ic('plus', 'w-4 h-4')} Add First Member</button>
             </div>` : ''}
 
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1624,14 +1624,6 @@
             </div>
             <button type="submit" class="btn-primary">Save Settings</button>
           </form>
-          <div class="glass-card p-6 space-y-3">
-            <h2 class="font-bold flex items-center gap-2">${ic('sparkles', 'w-4 h-4 text-[#FF6B00]')} Demo Data (${demoCount} demo members loaded)</h2>
-            <p class="text-xs text-white/55">Loads 15 Indian demo members, 2 trainers, 6 months of payments &amp; check-ins. Clearing deletes only demo rows.</p>
-            <div class="flex flex-wrap gap-3">
-              <button onclick="loadDemoData()" class="btn-primary text-sm" ${demoCount > 0 ? 'disabled' : ''}>Load Demo Data</button>
-              <button onclick="clearDemoData()" class="btn-danger text-sm" ${demoCount === 0 ? 'disabled' : ''}>Clear Demo Data</button>
-            </div>
-          </div>
         </div>`;
     }
 
